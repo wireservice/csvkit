@@ -3,6 +3,7 @@ import json
 import sys
 from unittest.mock import patch
 
+from csvkit.exceptions import ColumnIdentifierError
 from csvkit.utilities.csvjson import CSVJSON, launch_new_instance
 from tests.utils import CSVKitTestCase, EmptyFileTests
 
@@ -104,6 +105,62 @@ class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
             self.assertEqual(len(geometry['coordinates']), 2)
             self.assertIsInstance(geometry['coordinates'][0], float)
             self.assertIsInstance(geometry['coordinates'][1], float)
+
+    def test_geojson_column_indices(self):
+        self.check_geojson_column_indices(use_geometry=False)
+
+    def test_geojson_geometry_column_indices(self):
+        self.check_geojson_column_indices(use_geometry=True)
+
+    def check_geojson_column_indices(self, use_geometry):
+        selectors = (
+            ('named', ['--lat', 'lat', '--lon', 'lon', '--type', 'kind', '--key', 'id'], 'shape'),
+            ('one-based', ['--lat', '1', '--lon', '2', '--type', '4', '--key', '3'], '5'),
+            ('zero-based', ['--zero', '--lat', '0', '--lon', '1', '--type', '3', '--key', '2'], '4'),
+        )
+        modes = (
+            ('collection', ['-I', '-y', '0']),
+            ('buffered-stream', ['--stream', '-I', '-y', '1024']),
+            ('fast-stream', ['--stream', '-I', '-y', '0']),
+        )
+        shapes = [
+            {'type': 'Point', 'coordinates': [50, 60]},
+            {'type': 'Point', 'coordinates': [-2, 3]},
+        ]
+        coordinates = [[50.0, 60.0], [-2.0, 3.0]] if use_geometry else [[34.0, 12.0], [9.0, -5.0]]
+        expected = []
+        for i, note in enumerate(('hello', 'world')):
+            properties = {'note': note}
+            if not use_geometry:
+                properties['shape'] = json.dumps(shapes[i], separators=(',', ':'))
+            expected.append({
+                'type': 'Feature', 'id': str(i + 7), 'properties': properties,
+                'geometry': {'type': 'Point', 'coordinates': coordinates[i]},
+            })
+        for selector, flags, geometry_column in selectors:
+            for mode, mode_flags in modes:
+                with self.subTest(selector=selector, mode=mode):
+                    geometry_flags = ['--geometry', geometry_column] if use_geometry else []
+                    output = self.get_output(mode_flags + flags + geometry_flags +
+                                             ['examples/test_geo_column_indices.csv'])
+                    if mode == 'collection':
+                        parsed = json.loads(output)
+                        self.assertEqual(parsed['type'], 'FeatureCollection')
+                        self.assertEqual(parsed['bbox'], [-2.0, 3.0, 50.0, 60.0] if use_geometry
+                                         else [9.0, -5.0, 34.0, 12.0])
+                        self.assertEqual(parsed['features'], expected)
+                    else:
+                        self.assertEqual([json.loads(line) for line in output.splitlines()], expected)
+
+    def test_geojson_column_index_errors(self):
+        for flags, message in (
+            (['--lat', '0'], 'Column 0 is invalid. Columns are 1-based.'),
+            (['--zero', '--lat', '6'], "Column 6 is invalid. The last column is 'note' at index 5."),
+        ):
+            with self.subTest(flags=flags):
+                with self.assertRaisesRegex(ColumnIdentifierError, message):
+                    self.get_output(['-I', '-y', '0', '--lon', 'lon'] + flags +
+                                    ['examples/test_geo_column_indices.csv'])
 
     def test_geojson_point(self):
         geojson = json.loads(self.get_output(['--lat', 'latitude', '--lon', 'longitude', 'examples/test_geo.csv']))

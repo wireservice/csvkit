@@ -1,0 +1,3 @@
+lat,lon,id,kind,shape,note
+12,34,7,Point,"{""type"":""Point"",""coordinates"":[50,60]}",hello
+-5,9,8,Point,"{""type"":""Point"",""coordinates"":[-2,3]}",world
