@@ -13,7 +13,7 @@ Loads a CSV file into a :class:`agate.csv.Reader` object and then drops into a P
                 [-p ESCAPECHAR] [-z FIELD_SIZE_LIMIT] [-e ENCODING] [-L LOCALE]
                 [-S] [--blanks] [--null-value NULL_VALUES [NULL_VALUES ...]]
                 [--date-format DATE_FORMAT] [--datetime-format DATETIME_FORMAT]
-                [-H] [-K SKIP_LINES] [-v] [-l] [--zero] [-V] [--dict] [--agate]
+                [-H] [-K SKIP_LINES] [-v] [-l] [--zero] [-V] [-f FILE] [--dict] [--agate]
                 [--no-number-ellipsis] [-y SNIFF_LIMIT] [-I]
                 [FILE]
 
@@ -25,6 +25,8 @@ Loads a CSV file into a :class:`agate.csv.Reader` object and then drops into a P
 
    optional arguments:
      -h, --help            show this help message and exit
+     -f FILE, --script FILE
+                           Run a Python script with the loaded CSV instead of opening a shell.
      --dict                Load the CSV file into a DictReader.
      --agate               Load the CSV file into an agate table.
      --no-number-ellipsis  Disable the ellipsis if the max precision is exceeded.
@@ -75,3 +77,13 @@ As an agate table:
    |    a | b | c |
    | ---- | - | - |
    | True | 2 | 3 |
+
+To reuse an analysis across files, save it as a Python script. For example, if
+``count_rows.py`` contains ``print(len(table.rows))``, run:
+
+.. code-block:: console
+
+   $ csvpy --agate -f count_rows.py examples/dummy.csv
+   1
+
+Scripts receive the same ``reader`` or ``table`` variable as the interactive shell.

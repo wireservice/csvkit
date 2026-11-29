@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 
+import runpy
 import sys
 
 import agate
@@ -13,6 +14,9 @@ class CSVPy(CSVKitUtility):
     override_flags = ['l', 'zero', 'add-bom']
 
     def add_arguments(self):
+        self.argparser.add_argument(
+            '-f', '--script', metavar='FILE',
+            help='Run a Python script with the loaded CSV instead of opening a shell.')
         self.argparser.add_argument(
             '--dict', dest='as_dict', action='store_true',
             help='Load the CSV file into a DictReader.')
@@ -67,6 +71,10 @@ class CSVPy(CSVKitUtility):
             kwargs = {}
 
         variable = klass(input_file, **kwargs, **self.reader_kwargs)
+
+        if self.args.script is not None:
+            runpy.run_path(self.args.script, init_globals={variable_name: variable}, run_name='__main__')
+            return
 
         welcome_message = f'Welcome! "{filename}" has been loaded in an {class_name} object named "{variable_name}".'
 
