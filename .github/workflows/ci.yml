@@ -31,6 +31,7 @@ jobs:
           csvjoin < examples/dummy.csv
           csvjson < examples/dummy.csv
           csvlook < examples/dummy.csv
+          csvslice < examples/dummy.csv
           csvsort < examples/dummy.csv
           csvsql < examples/dummy.csv
           csvstack < examples/dummy.csv
@@ -46,6 +47,7 @@ jobs:
           printf 'a,b,c\n1,2,3' | csvjoin
           printf 'a,b,c\n1,2,3' | csvjson
           printf 'a,b,c\n1,2,3' | csvlook
+          printf 'a,b,c\n1,2,3' | csvslice
           printf 'a,b,c\n1,2,3' | csvsort
           printf 'a,b,c\n1,2,3' | csvsql
           printf 'a,b,c\n1,2,3' | csvstack
