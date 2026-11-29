@@ -1,3 +1,4 @@
+import io
 import json
 import locale
 import sys
@@ -6,7 +7,7 @@ from unittest.mock import patch
 import agate
 
 from csvkit.utilities.csvstat import CSVStat, launch_new_instance
-from tests.utils import ColumnsTests, CSVKitTestCase, EmptyFileTests, NamesTests
+from tests.utils import ColumnsTests, CSVKitTestCase, EmptyFileTests, NamesTests, stdin_as_string
 
 
 class TestCSVStat(CSVKitTestCase, ColumnsTests, EmptyFileTests, NamesTests):
@@ -180,3 +181,24 @@ class TestCSVStat(CSVKitTestCase, ColumnsTests, EmptyFileTests, NamesTests):
         ])
 
         self.assertEqual(output, '60\n')
+
+    def test_large_decimal_min(self):
+        point = locale.localeconv()['decimal_point']
+        data = b'n\n9007199254740993.125\n9007199254740994\n'
+        for options, expected in (
+            ([], f'9007199254740993{point}125'),
+            (['--decimal-format', '[%+024.3f%%]'], f'[+0009007199254740993{point}125%]'),
+        ):
+            with self.subTest(options=options), stdin_as_string(io.BytesIO(data)):
+                output = self.get_output(['--min', '--no-grouping-separator', '-y', '0', *options])
+                self.assertEqual(output, expected + '\n')
+
+    def test_decimal_format_exponent(self):
+        point = locale.localeconv()['decimal_point']
+        for value, fmt, expected in (
+            (b'10000000000', '%.3e', f'1{point}000e+10'),
+            (b'0.0000000001', '%.3E', f'1{point}000E-10'),
+        ):
+            with self.subTest(fmt=fmt), stdin_as_string(io.BytesIO(b'n\n' + value + b'\n')):
+                output = self.get_output(['--min', '--decimal-format', fmt, '--no-grouping-separator', '-y', '0'])
+                self.assertEqual(output, expected + '\n')
