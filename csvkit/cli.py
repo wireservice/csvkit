@@ -206,6 +206,10 @@ class CSVKitUtility:
             self.argparser.add_argument(
                 '-e', '--encoding', dest='encoding', default=os.getenv('PYTHONIOENCODING', 'utf-8-sig'),
                 help='Specify the encoding of the input CSV file.')
+            self.argparser.add_argument(
+                '--encoding-errors', choices=('strict', 'replace', 'ignore'), default='strict',
+                help='Handle decoding errors in text input. "strict" (default) stops, '
+                     '"replace" inserts a replacement character, and "ignore" drops undecodable bytes.')
         if 'L' not in self.override_flags:
             self.argparser.add_argument(
                 '-L', '--locale', dest='locale', default='en_US',
@@ -270,8 +274,9 @@ class CSVKitUtility:
         """
         Open the input file specified on the command line.
         """
+        encoding_errors = getattr(self.args, 'encoding_errors', None)
         if not path or path == '-':
-            sys.stdin.reconfigure(encoding=self.args.encoding)
+            sys.stdin.reconfigure(encoding=self.args.encoding, errors=encoding_errors)
             f = sys.stdin
         else:
             extension = splitext(path)[1]
@@ -287,7 +292,7 @@ class CSVKitUtility:
             else:
                 func = open
 
-            f = LazyFile(func, path, mode='rt', encoding=self.args.encoding)
+            f = LazyFile(func, path, mode='rt', encoding=self.args.encoding, errors=encoding_errors)
 
         return f
 
