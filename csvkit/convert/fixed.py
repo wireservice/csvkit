@@ -7,7 +7,7 @@ from io import StringIO
 import agate
 
 
-def fixed2csv(f, schema, output=None, skip_lines=0, **kwargs):
+def fixed2csv(f, schema, output=None, skip_lines=0, line_numbers=False, **kwargs):
     """
     Convert a fixed-width file to csv using a CSV-formatted schema description.
 
@@ -26,6 +26,8 @@ def fixed2csv(f, schema, output=None, skip_lines=0, **kwargs):
 
     :param skip_lines:
         The number of lines to skip from the top of the file.
+    :param line_numbers:
+        Whether to insert a column of line numbers at the front of the output.
     """
     streaming = bool(output)
 
@@ -44,7 +46,7 @@ def fixed2csv(f, schema, output=None, skip_lines=0, **kwargs):
     else:
         raise ValueError('skip_lines argument must be an int')
 
-    writer = agate.csv.writer(output)
+    writer = agate.csv.writer(output, line_numbers=line_numbers)
 
     reader = FixedWidthReader(f, schema, encoding=encoding)
     writer.writerows(reader)
