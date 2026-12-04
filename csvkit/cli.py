@@ -454,6 +454,11 @@ class CSVKitUtility:
 
 
 def isatty(f):
+    """
+    Return whether the given file-like object is connected to a terminal.
+
+    Return False if the object raises ValueError, as a closed file does.
+    """
     try:
         return f.isatty()
     except ValueError:  # I/O operation on closed file
@@ -461,6 +466,13 @@ def isatty(f):
 
 
 def default_str_decimal(obj):
+    """
+    Serialize dates and decimals for JSON output.
+
+    Return the ISO format string for date and datetime objects, and the
+    plain string for Decimal objects. Raise TypeError for anything else,
+    so ``json.dump`` reports it as not JSON serializable.
+    """
     if isinstance(obj, (datetime.date, datetime.datetime)):
         return obj.isoformat()
     if isinstance(obj, decimal.Decimal):
@@ -469,6 +481,13 @@ def default_str_decimal(obj):
 
 
 def default_float_decimal(obj):
+    """
+    Serialize timedeltas and decimals for JSON output, as numbers.
+
+    Return the total seconds for timedelta objects and the float value
+    for Decimal objects. Anything else is passed to
+    :func:`default_str_decimal`.
+    """
     if isinstance(obj, datetime.timedelta):
         return obj.total_seconds()
     if isinstance(obj, decimal.Decimal):
@@ -597,6 +616,15 @@ def parse_column_identifiers(ids, column_names, column_offset=1, excluded_column
 
 
 def parse_list(pairs):
+    """
+    Parse a list of key-value pairs into a dictionary of options.
+
+    Each value is evaluated with :func:`ast.literal_eval`, so numbers,
+    booleans and other Python literals keep their type; a value that is
+    not a literal is kept as a string. Used for the ``--engine-option``
+    and ``--execution-option`` arguments, where each pair is a keyword
+    argument name and its value.
+    """
     options = {}
     for key, value in pairs:
         try:
