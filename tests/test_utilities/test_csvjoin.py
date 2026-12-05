@@ -52,6 +52,35 @@ class TestCSVJoin(CSVKitTestCase, EmptyFileTests):
         output = self.get_output_as_io(['-c', 'a', 'examples/join_a.csv', 'examples/join_b.csv'])
         self.assertEqual(len(output.readlines()), 3)
 
+    def test_inner_zero_based(self):
+        self.assertRows(['--zero', '-c', '0', 'examples/join_a.csv', 'examples/join_b.csv'], [
+            ['a', 'b', 'c', 'b2', 'c2'],
+            ['1', 'b', 'c', 'b', 'c'],
+            ['1', 'b', 'c', 'b', 'c'],
+        ])
+
+    def test_inner_zero_based_per_file(self):
+        # Join join_a's column "b" (index 1) with join_b's column "a" (index 0).
+        self.assertRows(['--zero', '--no-inference', '-c', '1,0', 'examples/join_a.csv', 'examples/join_b.csv'], [
+            ['a', 'b', 'c', 'b2', 'c2'],
+        ])
+        self.assertRows(['--zero', '--no-inference', '-c', '1,1', 'examples/join_a.csv', 'examples/join_b.csv'], [
+            ['a', 'b', 'c', 'a2', 'c2'],
+            ['1', 'b', 'c', '1', 'c'],
+            ['1', 'b', 'c', '1', 'c'],
+            ['1', 'b', 'c', '4', 'c'],
+            ['2', 'b', 'c', '1', 'c'],
+            ['2', 'b', 'c', '1', 'c'],
+            ['2', 'b', 'c', '4', 'c'],
+            ['3', 'b', 'c', '1', 'c'],
+            ['3', 'b', 'c', '1', 'c'],
+            ['3', 'b', 'c', '4', 'c'],
+        ])
+
+    def test_left_zero_based(self):
+        output = self.get_output_as_io(['--zero', '-c', '0', '--left', 'examples/join_a.csv', 'examples/join_b.csv'])
+        self.assertEqual(len(output.readlines()), 5)
+
     def test_left(self):
         output = self.get_output_as_io(['-c', 'a', '--left', 'examples/join_a.csv', 'examples/join_b.csv'])
         self.assertEqual(len(output.readlines()), 5)
