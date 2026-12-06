@@ -72,3 +72,50 @@ Add a single column to the right of a CSV:
 .. code-block:: bash
 
    echo "new-column" | csvjoin examples/dummy.csv -
+
+
+Joining on text identifiers
+---------------------------
+
+When a key looks like a number but represents a text identifier, check the
+inferred type on *both* sides of a join. For example, the following files use
+different identifiers for ``001`` and ``1``, and for ``010`` and ``10``.
+
+``payments.csv``:
+
+.. code-block:: none
+
+   ExternalID,Amount
+   1,75
+   10,25
+   999,50
+
+``sites.csv``:
+
+.. code-block:: none
+
+   ExternalID,Site,Status
+   001,North workshop,Open
+   1,East branch,Open
+   010,West depot,Closed
+
+Compare these joins:
+
+.. code-block:: bash
+
+   csvjoin --left -c ExternalID payments.csv sites.csv
+   csvjoin --no-leading-zeroes --left -c ExternalID payments.csv sites.csv
+   csvjoin --no-inference --left -c ExternalID payments.csv sites.csv
+
+With default inference, the first command returns four records instead of
+three: payment ``1`` matches two sites and payment ``10`` incorrectly matches
+``010``. The second command preserves leading zeroes in the lookup input,
+but the type of the payment key is still inferred as a number, so every
+payment is unmatched. With ``--no-inference``, both inputs are parsed as text:
+only payment ``1`` matches East branch, and the other two payments remain
+unmatched. The output has three records and the payment amounts still total
+150 instead of 225.
+
+The `reproducible identifier join check <https://spreadsheettoapp.ai/guides/duckdb-csv-identifier-joins#csvkit-joins>`_
+provides the downloadable site fixture and compares these same cases with
+``csvsql``. See :doc:`../tricks` for additional information about type inference.
