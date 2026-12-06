@@ -61,6 +61,25 @@ Examples
 
    csvjoin -c 1 examples/join_a.csv examples/join_b.csv
 
+Join on identifiers that should be treated as text:
+
+.. code-block:: bash
+
+   printf 'product_id,name\n100_1,Loose oats\n1001,Oat bar\n' > products.csv
+   printf 'product_id,stock\n100_1,12\n1001,8\n' > stock.csv
+   csvjoin --no-inference -c product_id products.csv stock.csv
+
+.. code-block:: text
+
+   product_id,name,stock
+   100_1,Loose oats,12
+   1001,Oat bar,8
+
+Without :code:`--no-inference` (:code:`-I`), csvjoin can infer both
+identifiers as the number 1001, causing the join to match four rows instead
+of two. Use this flag when identifiers must match exactly as written. It
+disables type inference for the whole input, not just for the join column.
+
 Add two empty columns to the right of a CSV:
 
 .. code-block:: bash
