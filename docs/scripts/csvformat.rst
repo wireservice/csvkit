@@ -12,7 +12,7 @@ Convert a CSV file to a custom output format.:
    usage: csvformat [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3}] [-b]
                     [-p ESCAPECHAR] [-z FIELD_SIZE_LIMIT] [-e ENCODING]
                     [-L LOCALE] [-S] [-H] [-K SKIP_LINES] [-v] [-l] [--zero] [-V]
-                    [-E] [-D OUT_DELIMITER] [-T] [-A] [-Q OUT_QUOTECHAR]
+                    [--describe] [-E] [-D OUT_DELIMITER] [-T] [-A] [-Q OUT_QUOTECHAR]
                     [-U {0,1,2,3}] [-B] [-P OUT_ESCAPECHAR]
                     [-M OUT_LINETERMINATOR]
                     [FILE]
@@ -25,6 +25,8 @@ Convert a CSV file to a custom output format.:
 
    optional arguments:
      -h, --help            show this help message and exit
+     --describe            Report the inferred input delimiter and quote
+                           character instead of converting the file.
      -E, --skip-header     Do not output a header row.
      -D OUT_DELIMITER, --out-delimiter OUT_DELIMITER
                            Delimiting character of the output file.
@@ -78,3 +80,14 @@ To avoid escaping quote characters when using :code:`--quoting 3`, add :code:`--
 .. code-block:: bash
 
    csvformat -u3 -U3 -Q🐍 examples/optional_quote_characters.csv
+
+Inspect an unfamiliar file before choosing input options:
+
+.. code-block:: bash
+
+   csvformat --describe data.csv
+
+This mode uses Python's CSV sniffer on the first 1024 characters after any
+lines skipped with :code:`--skip-lines`. It reports a guess without converting
+the file or applying input dialect overrides. If the guess is wrong, specify
+the input delimiter and quote character explicitly when running the conversion.
