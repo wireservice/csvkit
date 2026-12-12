@@ -219,7 +219,7 @@ class CSVKitUtility:
                 '--blanks', dest='blanks', action='store_true',
                 help='Do not convert "", "na", "n/a", "none", "null", "." to NULL.')
             self.argparser.add_argument(
-                '--null-value', dest='null_values', nargs='+', default=[],
+                '--null-value', dest='null_values', action='extend', nargs='+', default=[],
                 help='Convert this value to NULL. --null-value can be specified multiple times.')
             self.argparser.add_argument(
                 '--date-format', dest='date_format',
