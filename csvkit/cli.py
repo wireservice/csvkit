@@ -413,7 +413,11 @@ class CSVKitUtility:
             # Peek at a row to get the number of columns.
             row = next_row
             rows = itertools.chain([row], rows)
-            column_names = make_default_headers(len(row))
+            if kwargs.get('line_numbers'):
+                # The reader already prepended the line number to each data row.
+                column_names = ('line_numbers',) + make_default_headers(len(row) - 1)
+            else:
+                column_names = make_default_headers(len(row))
         else:
             column_names = next_row
 
