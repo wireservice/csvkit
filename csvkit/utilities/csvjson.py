@@ -72,6 +72,8 @@ class CSVJSON(CSVKitUtility):
 
         if self.args.key and self.args.streamOutput and not (self.args.lat and self.args.lon):
             self.argparser.error('--key is only allowed with --stream when --lat and --lon are also specified.')
+        if self.args.streamOutput and self.args.indent is not None:
+            self.argparser.error('--indent cannot be specified together with --stream.')
 
         self.json_kwargs = {
             'indent': self.args.indent,
