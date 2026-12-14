@@ -21,6 +21,24 @@ class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
             '--key is only allowed with --stream when --lat and --lon are also specified.',
         )
 
+    def test_stream_with_indent_rejected(self):
+        cases = (
+            (['--stream', '--indent', '2'], None),
+            (['--stream', '--no-inference', '--snifflimit', '0', '--indent', '2'], None),
+            (
+                ['--lat', 'latitude', '--lon', 'longitude', '--stream', '--indent', '2'],
+                ['examples/test_geo.csv'],
+            ),
+        )
+        for options, args in cases:
+            with self.subTest(options=options):
+                self.assertError(
+                    launch_new_instance,
+                    options,
+                    '--indent cannot be specified together with --stream.',
+                    args=args,
+                )
+
     def test_latlon_options(self):
         for option, message in (
             ('lat', '--lon is required whenever --lat is specified.'),
