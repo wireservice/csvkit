@@ -28,7 +28,7 @@ class CSVStack(CSVKitUtility):
 
     def add_arguments(self):
         self.argparser.add_argument(
-            metavar='FILE', nargs='*', dest='input_paths', default=['-'],
+            metavar='FILE', nargs='*', dest='input_paths',
             help='The CSV file(s) to operate on. If omitted, will accept input as piped data via STDIN.')
         self.argparser.add_argument(
             '-g', '--groups', dest='groups',
@@ -41,7 +41,29 @@ class CSVStack(CSVKitUtility):
             '--filenames', dest='group_by_filenames', action='store_true',
             help='Use the filename of each input file as its grouping value. When specified, -g will be ignored.')
 
+        self.argparser.add_argument(
+            '--files-from', metavar='FILE',
+            help='Read one input path per line from a UTF-8 file or - for standard input.')
+
     def main(self):
+        if self.args.files_from is not None:
+            if self.args.input_paths:
+                self.argparser.error('--files-from cannot be combined with positional files.')
+            if self.args.files_from == '-':
+                paths = sys.stdin.read().splitlines()
+            else:
+                with open(self.args.files_from, encoding='utf-8-sig') as f:
+                    paths = f.read().splitlines()
+
+            self.args.input_paths = [path for path in paths if path]
+            if not self.args.input_paths:
+                self.argparser.error('--files-from did not provide any paths.')
+            if '-' in self.args.input_paths:
+                self.argparser.error('--files-from requires file paths, not standard input.')
+        elif not self.args.input_paths:
+            self.args.input_paths = ['-']
+
+
         if isatty(sys.stdin) and self.args.input_paths == ['-']:
             sys.stderr.write('No input file or piped data provided. Waiting for standard input:\n')
 
