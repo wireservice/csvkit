@@ -1,6 +1,9 @@
 import io
+import json
 import os
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from csvkit.utilities.in2csv import In2CSV, launch_new_instance
@@ -20,6 +23,20 @@ class TestIn2CSV(CSVKitTestCase, EmptyFileTests):
     def test_launch_new_instance(self):
         with patch.object(sys, 'argv', [self.Utility.__name__.lower(), 'examples/dummy.csv']):
             launch_new_instance()
+
+    def test_collection_metadata(self):
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / 'data.geojson'
+            target = Path(directory) / 'metadata.json'
+            data = {'type': 'FeatureCollection', 'features': [], 'bbox': [0, 0, 1, 1],
+                    'crs': None, 'source': {'city': 'Łódź'}}
+            source.write_text(json.dumps(data), encoding='utf-8')
+            args = ['-f', 'geojson', str(source)]
+            self.assertEqual(self.get_output(args), self.get_output(args + ['--write-metadata', str(target)]))
+            self.assertEqual(json.loads(target.read_text(encoding='utf-8')), {'source': data['source']})
+            self.assertError(launch_new_instance, args + ['--write-metadata', str(source)],
+                             '--write-metadata cannot overwrite the input file.', args=[])
+            self.assertEqual(json.loads(source.read_text(encoding='utf-8')), data)
 
     def test_version(self):
         with self.assertRaises(SystemExit) as e:

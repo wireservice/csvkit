@@ -142,3 +142,15 @@ Then the input file might have initial rows before the header and data rows. You
    in2csv --skip-lines 3 examples/test_skip_lines.csv
 
 If an XLSX file yields too few rows or too few columns, then the application that created the file might have `incorrectly set the worksheet's dimensions <https://openpyxl.readthedocs.io/en/stable/optimized.html#worksheet-dimensions>`__. Try again with the :code:`--reset-dimensions` option.
+
+GeoJSON collection metadata
+===========================
+
+Use :code:`--write-metadata FILE` to save custom top-level members such as
+the source, timestamp and copyright to a separate UTF-8 JSON object::
+
+    in2csv -f geojson --write-metadata source.json places.geojson > places.csv
+    csvjson --lat latitude --lon longitude --geometry geojson --read-metadata source.json places.csv > updated.geojson
+
+The file excludes :code:`type`, :code:`features`, :code:`bbox` and :code:`crs`.
+These describe the output collection and are handled by csvjson.
