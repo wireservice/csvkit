@@ -139,11 +139,18 @@ class CSVJSON(CSVKitUtility):
         else:
             self.dump_json(geojson_generator.generate_feature_collection(table))
 
+    def _cast_streaming_nulls(self, rows):
+        if not self.args.null_values:
+            return rows
+
+        text_type = agate.Text(null_values=self.args.null_values)
+        return ([text_type.cast(value) for value in row] for row in rows)
+
     def streaming_output_ndjson(self):
         rows = agate.csv.reader(self.input_file, **self.reader_kwargs)
         column_names = next(rows)
 
-        for row in rows:
+        for row in self._cast_streaming_nulls(rows):
             data = OrderedDict()
             for i, column in enumerate(column_names):
                 try:
@@ -157,7 +164,7 @@ class CSVJSON(CSVKitUtility):
         column_names = next(rows)
         geojson_generator = self.GeoJsonGenerator(self.args, column_names)
 
-        for row in rows:
+        for row in self._cast_streaming_nulls(rows):
             self.dump_json(geojson_generator.feature_for_row(row), newline=True)
 
     class GeoJsonGenerator:

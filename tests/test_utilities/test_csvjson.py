@@ -4,7 +4,7 @@ import sys
 from unittest.mock import patch
 
 from csvkit.utilities.csvjson import CSVJSON, launch_new_instance
-from tests.utils import CSVKitTestCase, EmptyFileTests
+from tests.utils import CSVKitTestCase, EmptyFileTests, stdin_as_string
 
 
 class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
@@ -48,6 +48,35 @@ class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
         js = json.loads(self.get_output(['--stream', '--no-inference',
                         '--snifflimit', '0', '--tabs', 'examples/dummy.tsv']))
         self.assertDictEqual(js, {'a': '1', 'c': '3', 'b': '2'})
+
+    def test_ndjson_streaming_null_values(self):
+        for sniff_limit in ('0', '1024'):
+            with self.subTest(sniff_limit=sniff_limit):
+                content = io.BytesIO(b'reading,note\n Missing ,\nok,keep\n')
+                with stdin_as_string(content):
+                    output = self.get_output([
+                        '--stream', '--no-inference', '--snifflimit', sniff_limit, '--blanks',
+                        '--null-value', 'missing',
+                    ])
+
+                self.assertEqual([json.loads(line) for line in output.splitlines()], [
+                    {'reading': None, 'note': ''},
+                    {'reading': 'ok', 'note': 'keep'},
+                ])
+
+    def test_ndgeojson_streaming_null_values(self):
+        content = io.BytesIO(b'latitude,longitude,name,reading\n42,-71,Hill,missing\n')
+        with stdin_as_string(content):
+            output = self.get_output([
+                '--stream', '--no-inference', '--snifflimit', '0', '--lat', 'latitude', '--lon', 'longitude',
+                '--null-value', 'missing',
+            ])
+
+        self.assertEqual(json.loads(output), {
+            'type': 'Feature',
+            'properties': {'name': 'Hill'},
+            'geometry': {'type': 'Point', 'coordinates': [-71.0, 42.0]},
+        })
 
     def test_no_blanks(self):
         js = json.loads(self.get_output(['examples/blanks.csv']))
