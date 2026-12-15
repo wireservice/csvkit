@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 
 import functools
+import json
+import os
 import sys
 from io import BytesIO
 from os.path import splitext
@@ -26,6 +28,8 @@ class In2CSV(CSVKitUtility):
     override_flags = ['f']
 
     def add_arguments(self):
+        self.argparser.add_argument(
+            '--write-metadata', metavar='FILE', help='Write GeoJSON collection metadata to a JSON file.')
         self.argparser.add_argument(
             metavar='FILE', nargs='?', dest='input_path',
             help='The CSV file to operate on. If omitted, will accept input as piped data via STDIN.')
@@ -102,6 +106,9 @@ class In2CSV(CSVKitUtility):
                 self.argparser.error('Unable to automatically determine the format of the input file. Try specifying '
                                      'a format with --format.')
 
+        if self.args.write_metadata and filetype != 'geojson':
+            self.argparser.error('--write-metadata requires GeoJSON input.')
+
         if self.args.names_only:
             if filetype in ('xls', 'xlsx'):
                 sheets = self.sheet_names(path, filetype)
@@ -153,7 +160,15 @@ class In2CSV(CSVKitUtility):
         elif filetype == 'fixed':
             self.output_file.write(fixed2csv(self.input_file, schema, output=self.output_file, **kwargs))
         elif filetype == 'geojson':
-            self.output_file.write(geojson2csv(self.input_file, **kwargs))
+            metadata = {}
+            output = geojson2csv(self.input_file, metadata=metadata, **kwargs)
+            if self.args.write_metadata:
+                target = self.args.write_metadata
+                if path and path != '-' and os.path.exists(target) and os.path.samefile(path, target):
+                    self.argparser.error('--write-metadata cannot overwrite the input file.')
+                with open(target, 'w', encoding='utf-8') as f:
+                    json.dump(metadata, f, ensure_ascii=False, indent=2)
+            self.output_file.write(output)
         elif filetype in ('csv', 'dbf', 'json', 'ndjson', 'xls', 'xlsx'):
             if filetype == 'csv':
                 table = agate.Table.from_csv(self.input_file, **kwargs)

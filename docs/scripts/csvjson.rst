@@ -138,3 +138,11 @@ Convert locations of public art into GeoJSON:
            }
        }
    }
+
+GeoJSON collection metadata
+===========================
+
+Use :code:`--read-metadata FILE` with :code:`--lat` and :code:`--lon` to add
+custom members from a UTF-8 JSON object saved by :doc:`in2csv`.
+The object must omit :code:`type`, :code:`features`, :code:`bbox` and :code:`crs`.
+Streaming output has no collection and cannot include this metadata.

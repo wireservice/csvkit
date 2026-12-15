@@ -1,6 +1,8 @@
 import io
 import json
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from csvkit.utilities.csvjson import CSVJSON, launch_new_instance
@@ -13,6 +15,19 @@ class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
     def test_launch_new_instance(self):
         with patch.object(sys, 'argv', [self.Utility.__name__.lower(), 'examples/dummy.csv']):
             launch_new_instance()
+
+    def test_collection_metadata(self):
+        with TemporaryDirectory() as directory:
+            metadata = Path(directory) / 'metadata.json'
+            metadata.write_text('{"source": {"city": "Łódź"}}', encoding='utf-8')
+            args = ['--lat', 'latitude', '--lon', 'longitude', '--read-metadata', str(metadata),
+                    'examples/test_geo.csv']
+            collection = json.loads(self.get_output(args))
+            self.assertEqual(collection['source'], {'city': 'Łódź'})
+            self.assertTrue(collection['features'])
+            for invalid in ('[]', '{"features": []}', '{"bbox": []}', '{"type": "Feature"}', '{"crs": null}'):
+                metadata.write_text(invalid, encoding='utf-8')
+                self.assertError(launch_new_instance, args, 'Expected a JSON object without type, features, bbox or crs.', args=[])
 
     def test_options(self):
         self.assertError(
