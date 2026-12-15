@@ -347,7 +347,7 @@ class CSVKitUtility:
 
         sys.excepthook = handler
 
-    def get_column_types(self):
+    def get_column_types(self, number_class=agate.Number):
         if getattr(self.args, 'blanks', None):
             type_kwargs = {'null_values': []}
         else:
@@ -360,7 +360,7 @@ class CSVKitUtility:
         if getattr(self.args, 'no_inference', None):
             types = [text_type]
         else:
-            number_type = agate.Number(
+            number_type = number_class(
                 locale=self.args.locale, no_leading_zeroes=getattr(self.args, 'no_leading_zeroes', None), **type_kwargs
             )
 

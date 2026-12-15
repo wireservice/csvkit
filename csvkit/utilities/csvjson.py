@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 
+import decimal
 import json
 import sys
 from collections import OrderedDict
@@ -51,8 +52,12 @@ class CSVJSON(CSVKitUtility):
                  'Specify "0" to disable sniffing entirely, or "-1" to sniff the entire file.')
         self.argparser.add_argument(
             '-I', '--no-inference', dest='no_inference', action='store_true',
-            help='Disable type inference (and --locale, --date-format, --datetime-format, --no-leading-zeroes) '
-                 'when parsing the input.')
+            help='Disable type inference (and --locale, --date-format, --datetime-format, --no-leading-zeroes, '
+                 '--integers) when parsing the input.')
+        self.argparser.add_argument(
+            '--integers', dest='integers', action='store_true',
+            help='Output numbers without a fractional part as integers (e.g. 862 instead of 862.0). Other numbers '
+                 'are output as before.')
 
     def main(self):
         """
@@ -96,7 +101,8 @@ class CSVJSON(CSVKitUtility):
                 self.output_json()
 
     def dump_json(self, data, newline=False):
-        json.dump(data, self.output_file, default=default_str_decimal, ensure_ascii=False, **self.json_kwargs)
+        default = default_int_str_decimal if self.args.integers else default_str_decimal
+        json.dump(data, self.output_file, default=default, ensure_ascii=False, **self.json_kwargs)
         if newline:
             self.output_file.write("\n")
 
@@ -117,7 +123,7 @@ class CSVJSON(CSVKitUtility):
             self.input_file,
             skip_lines=self.args.skip_lines,
             sniff_limit=sniff_limit,
-            column_types=self.get_column_types(),
+            column_types=self.get_column_types(number_class=IntegerNumber if self.args.integers else agate.Number),
             **self.reader_kwargs,
         )
 
@@ -287,6 +293,27 @@ class CSVJSON(CSVKitUtility):
                 else:
                     for coordinate in coordinates:
                         self.update_coordinates(coordinate)
+
+
+def is_integral(d):
+    return d.is_finite() and d == d.to_integral_value()
+
+
+def default_int_str_decimal(obj):
+    if isinstance(obj, decimal.Decimal) and is_integral(obj):
+        return int(obj)
+    return default_str_decimal(obj)
+
+
+class IntegerNumber(agate.Number):
+    """
+    A :class:`agate.Number` that serializes numbers without a fractional part to JSON as integers.
+    """
+
+    def jsonify(self, d):
+        if d is not None and is_integral(d):
+            return int(d)
+        return super().jsonify(d)
 
 
 def launch_new_instance():
