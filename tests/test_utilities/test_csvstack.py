@@ -2,6 +2,9 @@ import os
 import sys
 import unittest
 from contextlib import contextmanager
+from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from csvkit.utilities.csvstack import CSVStack, launch_new_instance
@@ -143,6 +146,22 @@ class TestNoHeaderRow(TestCSVStack):
             ['1', '2', '3'],
             ['4', '5', '6'],
         ])
+
+    def test_no_header_row_empty_first_file(self):
+        with TemporaryDirectory() as tmpdir:
+            empty = Path(tmpdir) / 'empty.csv'
+            empty.touch()
+            self.assertRows(['--no-header-row', str(empty), 'examples/no_header_row2.csv'], [
+                ['a', 'b', 'c'],
+                ['4', '5', '6'],
+            ])
+
+    def test_no_header_row_empty_stdin(self):
+        with stdin_as_string(BytesIO()):
+            self.assertRows(['--no-header-row', '--groups', 'stdin,file', '-', 'examples/no_header_row2.csv'], [
+                ['group', 'a', 'b', 'c'],
+                ['file', '4', '5', '6'],
+            ])
 
     def test_no_header_row_basic_stdin(self):
         with open('examples/no_header_row.csv', 'rb') as f, stdin_as_string(f):

@@ -80,8 +80,9 @@ class CSVStack(CSVKitUtility):
                         if field not in headers:
                             headers.append(field)
             else:
-                row = next(rows, [])
-                headers = list(make_default_headers(len(row)))
+                row = next(rows, None)
+                if row is not None:
+                    headers = list(make_default_headers(len(row)))
                 if row:
                     rows = chain([row], rows)
 
@@ -90,8 +91,8 @@ class CSVStack(CSVKitUtility):
             else:
                 f.close()
 
-            # If we aren't using header rows, we only look at the first file and stack columns in the same order.
-            if not use_fieldnames:
+            # For headerless input, use the first row of the first file that has one.
+            if not use_fieldnames and row is not None:
                 break
 
         if has_groups:
