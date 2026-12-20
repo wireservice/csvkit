@@ -30,7 +30,7 @@ Fixes
       2,123 Acadia Avenue
       London,GB
 
-   Use :code:`--join-short-rows` to attempt to correct the errors by merging short rows into a single row:
+   Use :code:`--join-short-rows` with :code:`--omit-error-rows` to attempt to correct the errors by merging short rows into a single row:
 
    .. code-block:: none
 
