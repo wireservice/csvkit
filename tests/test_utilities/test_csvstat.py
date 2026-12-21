@@ -86,6 +86,11 @@ class TestCSVStat(CSVKitTestCase, ColumnsTests, EmptyFileTests, NamesTests):
         self.assertNotIn('FINNEY (103x)', output)
         self.assertNotIn('MIAMI (56x)', output)
 
+    def test_freq_count_zero(self):
+        output = self.get_output_as_io(['--json', '--freq-count', '0', '-c', '1', 'examples/dummy.csv'])
+
+        self.assertEqual(json.load(output)[0]['freq'], [])
+
     def test_csv(self):
         output = self.get_output_as_io(['--csv', 'examples/realdata/ks_1033_data.csv'])
 
