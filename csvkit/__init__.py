@@ -14,7 +14,9 @@ should migrate to using agate.
 
 import agate
 
+from csvkit import csv_writer
+
 reader = agate.csv.reader
-writer = agate.csv.writer
+writer = csv_writer.writer
 DictReader = agate.csv.DictReader
 DictWriter = agate.csv.DictWriter
