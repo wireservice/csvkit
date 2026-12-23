@@ -271,7 +271,7 @@ class CSVKitUtility:
         Open the input file specified on the command line.
         """
         if not path or path == '-':
-            sys.stdin.reconfigure(encoding=self.args.encoding)
+            sys.stdin.reconfigure(encoding=self.args.encoding, newline='')
             f = sys.stdin
         else:
             extension = splitext(path)[1]
@@ -287,7 +287,7 @@ class CSVKitUtility:
             else:
                 func = open
 
-            f = LazyFile(func, path, mode='rt', encoding=self.args.encoding)
+            f = LazyFile(func, path, mode='rt', encoding=self.args.encoding, newline='')
 
         return f
 
