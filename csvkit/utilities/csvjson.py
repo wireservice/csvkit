@@ -3,6 +3,7 @@
 import json
 import sys
 from collections import OrderedDict
+from datetime import timedelta
 
 import agate
 
@@ -224,6 +225,9 @@ class CSVJSON(CSVKitUtility):
                 # Prevent "type" or geo fields from being added to properties.
                 if c is None or i in (self.type_column, self.lat_column, self.lon_column, self.geometry_column):
                     continue
+                # Match agate's JSON representation, including zero-length durations.
+                if isinstance(c, timedelta):
+                    c = str(c)
                 if i == self.id_column:
                     feature['id'] = c
                 elif c:
