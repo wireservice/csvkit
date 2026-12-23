@@ -3,6 +3,7 @@
 import agate
 
 from csvkit.cli import CSVKitUtility, parse_column_identifiers
+from csvkit import csv_writer
 
 
 def ignore_case_sort(key):
@@ -69,7 +70,7 @@ class CSVSort(CSVKitUtility):
             key = ignore_case_sort(key)
 
         table = table.order_by(key, reverse=self.args.reverse)
-        table.to_csv(self.output_file, **self.writer_kwargs)
+        csv_writer.write_table(table, self.output_file, **self.writer_kwargs)
 
 
 def launch_new_instance():

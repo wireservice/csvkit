@@ -17,6 +17,26 @@ class TestIn2CSV(CSVKitTestCase, EmptyFileTests):
         with open(output_filename) as f:
             self.assertEqual(output, f.read())
 
+    def test_embedded_crlf_in_csv_output(self):
+        # The CSV-to-CSV fast path writes the parsed records straight back out.
+        with stdin_as_string(io.BytesIO(b'a,b\r\n"line1\r\nline2",2\r\n')):
+            output = self.get_output(['-f', 'csv', '--no-inference', '--snifflimit', '0'])
+
+        self.assertEqual('a,b\n"line1\r\nline2",2\n', output)
+
+    def test_embedded_crlf_in_csv_output_with_inference(self):
+        # The same value through agate's table, which csvsort and csvjoin share.
+        with stdin_as_string(io.BytesIO(b'a,b\r\n"line1\r\nline2",2\r\n')):
+            output = self.get_output(['-f', 'csv'])
+
+        self.assertEqual('a,b\n"line1\r\nline2",2\n', output)
+
+    def test_bare_cr_in_csv_output_is_still_a_line_feed(self):
+        with stdin_as_string(io.BytesIO(b'a,b\r"line1\rline2",2\r\n')):
+            output = self.get_output(['-f', 'csv', '--no-inference', '--snifflimit', '0'])
+
+        self.assertEqual('a,b\n"line1\nline2",2\n', output)
+
     def test_launch_new_instance(self):
         with patch.object(sys, 'argv', [self.Utility.__name__.lower(), 'examples/dummy.csv']):
             launch_new_instance()

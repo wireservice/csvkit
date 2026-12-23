@@ -5,6 +5,7 @@ import sys
 import agate
 
 from csvkit.cli import QUOTING_CHOICES, CSVKitUtility, make_default_headers
+from csvkit import csv_writer
 
 
 class CSVFormat(CSVKitUtility):
@@ -72,7 +73,7 @@ class CSVFormat(CSVKitUtility):
         if self.additional_input_expected():
             sys.stderr.write('No input file or piped data provided. Waiting for standard input:\n')
 
-        writer = agate.csv.writer(self.output_file, **self.writer_kwargs)
+        writer = csv_writer.writer(self.output_file, **self.writer_kwargs)
 
         if self.args.out_quoting == 2:
             table = agate.Table.from_csv(

@@ -7,6 +7,7 @@ from itertools import chain
 import agate
 
 from csvkit.cli import CSVKitUtility, isatty, make_default_headers
+from csvkit import csv_writer
 
 
 def _skip_lines(f, args):
@@ -101,7 +102,7 @@ class CSVStack(CSVKitUtility):
             output = agate.csv.DictWriter(self.output_file, fieldnames=headers, **self.writer_kwargs)
             output.writeheader()
         else:
-            output = agate.csv.writer(self.output_file, **self.writer_kwargs)
+            output = csv_writer.writer(self.output_file, **self.writer_kwargs)
             output.writerow(headers)
 
         for i, path in enumerate(self.args.input_paths):

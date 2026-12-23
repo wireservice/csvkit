@@ -15,6 +15,7 @@ from csvkit import convert
 from csvkit.cli import CSVKitUtility
 from csvkit.convert.fixed import fixed2csv
 from csvkit.convert.geojs import geojson2csv
+from csvkit import csv_writer
 
 SUPPORTED_FORMATS = ['csv', 'dbf', 'fixed', 'geojson', 'json', 'ndjson', 'xls', 'xlsx']
 
@@ -148,7 +149,7 @@ class In2CSV(CSVKitUtility):
             and sniff_limit == 0
         ):
             reader = agate.csv.reader(self.input_file, **self.reader_kwargs)
-            writer = agate.csv.writer(self.output_file, **self.writer_kwargs)
+            writer = csv_writer.writer(self.output_file, **self.writer_kwargs)
             writer.writerows(reader)
         elif filetype == 'fixed':
             self.output_file.write(fixed2csv(self.input_file, schema, output=self.output_file, **kwargs))
@@ -172,7 +173,7 @@ class In2CSV(CSVKitUtility):
                 if not hasattr(self.input_file, 'name'):
                     raise ValueError('DBF files can not be converted from stdin. You must pass a filename.')
                 table = agate.Table.from_dbf(self.input_file.name, **kwargs)
-            table.to_csv(self.output_file, **self.writer_kwargs)
+            csv_writer.write_table(table, self.output_file, **self.writer_kwargs)
 
         if self.args.write_sheets:
             # Close and re-open the file, as the file object has been mutated or closed.
@@ -203,7 +204,7 @@ class In2CSV(CSVKitUtility):
                 else:
                     filename = '%s_%d.csv' % (base, i)
                 with open(filename, 'w') as f:
-                    table.to_csv(f, **self.writer_kwargs)
+                    csv_writer.write_table(table, f, **self.writer_kwargs)
 
         self.input_file.close()
 

@@ -5,6 +5,7 @@ from collections import namedtuple
 from io import StringIO
 
 import agate
+from csvkit import csv_writer
 
 
 def fixed2csv(f, schema, output=None, skip_lines=0, **kwargs):
@@ -44,7 +45,7 @@ def fixed2csv(f, schema, output=None, skip_lines=0, **kwargs):
     else:
         raise ValueError('skip_lines argument must be an int')
 
-    writer = agate.csv.writer(output)
+    writer = csv_writer.writer(output)
 
     reader = FixedWidthReader(f, schema, encoding=encoding)
     writer.writerows(reader)

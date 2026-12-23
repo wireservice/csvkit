@@ -1,10 +1,12 @@
 import io
 import json
+import os
 import sys
+import tempfile
 from unittest.mock import patch
 
 from csvkit.utilities.csvjson import CSVJSON, launch_new_instance
-from tests.utils import CSVKitTestCase, EmptyFileTests
+from tests.utils import CSVKitTestCase, EmptyFileTests, stdin_as_string
 
 
 class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
@@ -13,6 +15,25 @@ class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
     def test_launch_new_instance(self):
         with patch.object(sys, 'argv', [self.Utility.__name__.lower(), 'examples/dummy.csv']):
             launch_new_instance()
+
+    def test_embedded_crlf(self):
+        # A quoted field may contain \r\n (RFC 4180). The csv module only sees
+        # it if the input file is opened with newline=''.
+        with stdin_as_string(io.BytesIO(b'a,b\r\n"line1\r\nline2",2\r\n')):
+            output = self.get_output(['--no-inference', '--snifflimit', '0'])
+
+        self.assertEqual(output, '[{"a": "line1\\r\\nline2", "b": "2"}]')
+
+    def test_embedded_crlf_in_file(self):
+        # The same defect through a path rather than stdin: input files are
+        # opened with newline='' as well, so the parser sees the CRLF.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, 'crlf.csv')
+            with open(path, 'wb') as f:
+                f.write(b'a,b\r\n"line1\r\nline2",2\r\n')
+            output = self.get_output(['--no-inference', '--snifflimit', '0', path])
+
+        self.assertEqual(output, '[{"a": "line1\\r\\nline2", "b": "2"}]')
 
     def test_options(self):
         self.assertError(

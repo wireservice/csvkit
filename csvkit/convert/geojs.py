@@ -4,7 +4,7 @@ import json
 from collections import OrderedDict
 from io import StringIO
 
-import agate
+from csvkit import csv_writer
 
 
 def geojson2csv(f, key=None, **kwargs):
@@ -55,7 +55,7 @@ def geojson2csv(f, key=None, **kwargs):
     header.extend(('geojson', 'type', 'longitude', 'latitude'))
 
     o = StringIO()
-    writer = agate.csv.writer(o)
+    writer = csv_writer.writer(o)
 
     writer.writerow(header)
 
