@@ -4,7 +4,7 @@ import sys
 from unittest.mock import patch
 
 from csvkit.utilities.csvjson import CSVJSON, launch_new_instance
-from tests.utils import CSVKitTestCase, EmptyFileTests
+from tests.utils import CSVKitTestCase, EmptyFileTests, stdin_as_string
 
 
 class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
@@ -104,6 +104,20 @@ class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
             self.assertEqual(len(geometry['coordinates']), 2)
             self.assertIsInstance(geometry['coordinates'][0], float)
             self.assertIsInstance(geometry['coordinates'][1], float)
+
+    def test_geojson_durations(self):
+        data = b'lat,lon,duration\n10,20,01:30:00\n12,22,00:00:00\n'
+        args = ['--lat', 'lat', '--lon', 'lon', '--snifflimit', '0']
+
+        for stream in (False, True):
+            with self.subTest(stream=stream), stdin_as_string(io.BytesIO(data)):
+                output = self.get_output(args + (['--stream'] if stream else []) + ['-'])
+                if stream:
+                    features = [json.loads(line) for line in output.splitlines()]
+                else:
+                    features = json.loads(output)['features']
+
+                self.assertEqual([f['properties']['duration'] for f in features], ['1:30:00', '0:00:00'])
 
     def test_geojson_point(self):
         geojson = json.loads(self.get_output(['--lat', 'latitude', '--lon', 'longitude', 'examples/test_geo.csv']))
