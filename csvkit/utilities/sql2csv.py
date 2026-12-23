@@ -1,8 +1,8 @@
 #!/usr/bin/env python
-import agate
 from sqlalchemy import create_engine
 
 from csvkit.cli import CSVKitUtility, parse_list
+from csvkit import csv_writer
 
 
 class SQL2CSV(CSVKitUtility):
@@ -81,7 +81,7 @@ class SQL2CSV(CSVKitUtility):
             self.input_file.close()
 
         rows = connection.execution_options(**parse_list(self.args.execution_option)).exec_driver_sql(query)
-        output = agate.csv.writer(self.output_file, **self.writer_kwargs)
+        output = csv_writer.writer(self.output_file, **self.writer_kwargs)
 
         if rows.returns_rows:
             if not self.args.no_header_row:

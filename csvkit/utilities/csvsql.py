@@ -7,6 +7,7 @@ import agatesql  # noqa: F401
 from sqlalchemy import create_engine, dialects
 
 from csvkit.cli import CSVKitUtility, isatty, parse_list
+from csvkit import csv_writer
 
 try:
     import importlib_metadata
@@ -259,7 +260,7 @@ class CSVSQL(CSVKitUtility):
 
                 # Output the result of the last query as CSV
                 if rows.returns_rows:
-                    output = agate.csv.writer(self.output_file, **self.writer_kwargs)
+                    output = csv_writer.writer(self.output_file, **self.writer_kwargs)
                     output.writerow(rows._metadata.keys)
                     for row in rows:
                         output.writerow(row)

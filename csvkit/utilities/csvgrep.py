@@ -4,10 +4,9 @@ import re
 import sys
 from argparse import FileType
 
-import agate
-
 from csvkit.cli import CSVKitUtility
 from csvkit.grep import FilteringCSVReader
+from csvkit import csv_writer
 
 
 class CSVGrep(CSVKitUtility):
@@ -75,7 +74,7 @@ class CSVGrep(CSVKitUtility):
         filter_reader = FilteringCSVReader(rows, header=False, patterns=patterns,
                                            inverse=self.args.inverse, any_match=self.args.any_match)
 
-        output = agate.csv.writer(self.output_file, **writer_kwargs)
+        output = csv_writer.writer(self.output_file, **writer_kwargs)
         output.writerow(column_names)
 
         for row in filter_reader:

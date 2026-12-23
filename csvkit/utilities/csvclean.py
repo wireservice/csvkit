@@ -6,6 +6,7 @@ import agate
 
 from csvkit.cleanup import RowChecker
 from csvkit.cli import CSVKitUtility
+from csvkit import csv_writer
 
 
 class CSVClean(CSVKitUtility):
@@ -97,7 +98,7 @@ class CSVClean(CSVKitUtility):
             else:
                 label = self.input_file.name
 
-        output_writer = agate.csv.writer(self.output_file, **self.writer_kwargs)
+        output_writer = csv_writer.writer(self.output_file, **self.writer_kwargs)
         rows = checker.checked_rows()
         # checked_rows() is a generator. We need to consume it to get the output_column_names, without empty columns.
         if self.args.remove_empty_columns:
@@ -107,7 +108,7 @@ class CSVClean(CSVKitUtility):
             output_writer.writerow(row)
 
         if checker.errors:
-            error_writer = agate.csv.writer(self.error_file, **self.writer_kwargs)
+            error_writer = csv_writer.writer(self.error_file, **self.writer_kwargs)
 
             fieldnames = ['line_number', 'msg'] + checker.column_names
             if self.args.label:

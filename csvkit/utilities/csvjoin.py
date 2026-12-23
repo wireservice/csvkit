@@ -5,6 +5,7 @@ import sys
 import agate
 
 from csvkit.cli import CSVKitUtility, isatty, match_column_identifier
+from csvkit import csv_writer
 
 
 class CSVJoin(CSVKitUtility):
@@ -115,7 +116,7 @@ class CSVJoin(CSVKitUtility):
             for table in tables[1:]:
                 jointab = agate.Table.join(jointab, table, full_outer=True)
 
-        jointab.to_csv(self.output_file, **self.writer_kwargs)
+        csv_writer.write_table(jointab, self.output_file, **self.writer_kwargs)
 
     def _parse_join_column_names(self, join_string):
         """
