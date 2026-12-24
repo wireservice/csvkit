@@ -14,6 +14,7 @@ Renders a CSV to the command line in a Markdown-compatible, fixed-width format:
                   [-S] [--blanks] [--null-value NULL_VALUES [NULL_VALUES ...]]
                   [--date-format DATE_FORMAT] [--datetime-format DATETIME_FORMAT]
                   [-H] [-K SKIP_LINES] [-v] [-l] [--zero] [-V]
+                  [--default-header-format {default,excel}]
                   [--max-rows MAX_ROWS] [--max-columns MAX_COLUMNS]
                   [--max-column-width MAX_COLUMN_WIDTH]
                   [--max-precision MAX_PRECISION] [--no-number-ellipsis]
@@ -28,6 +29,9 @@ Renders a CSV to the command line in a Markdown-compatible, fixed-width format:
 
    optional arguments:
      -h, --help            show this help message and exit
+     --default-header-format {default,excel}
+                           With -H, use default (a, b, ..., aa, bb) or Excel
+                           (A, B, ..., AA, AB) column names.
      --max-rows MAX_ROWS   The maximum number of rows to display before
                            truncating the data.
      --max-columns MAX_COLUMNS

@@ -6,10 +6,21 @@ from agate import config
 from csvkit.cli import CSVKitUtility
 
 
+def _excel_column_name(number):
+    name = ''
+    while number:
+        number, remainder = divmod(number - 1, 26)
+        name = chr(ord('A') + remainder) + name
+    return name
+
+
 class CSVLook(CSVKitUtility):
     description = 'Render a CSV file in the console as a Markdown-compatible, fixed-width table.'
 
     def add_arguments(self):
+        self.argparser.add_argument(
+            '--default-header-format', choices=['default', 'excel'], default='default',
+            help='With -H, use default (a, b, ..., aa, bb) or Excel (A, B, ..., AA, AB) column names.')
         self.argparser.add_argument(
             '--max-rows', dest='max_rows', type=int,
             help='The maximum number of rows to display before truncating the data.')
@@ -56,6 +67,10 @@ class CSVLook(CSVKitUtility):
             line_numbers=self.args.line_numbers,
             **self.reader_kwargs,
         )
+
+        if self.args.no_header_row and self.args.default_header_format == 'excel':
+            names = [_excel_column_name(i) for i in range(1, len(table.column_names) + 1)]
+            table = table.rename(column_names=names)
 
         table.print_table(
             output=self.output_file,

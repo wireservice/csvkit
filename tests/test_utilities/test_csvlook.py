@@ -151,6 +151,24 @@ class TestCSVLook(CSVKitTestCase, EmptyFileTests):
             '| 1 |',
         ])
 
+    def test_excel_headers(self):
+        row = b','.join([b'x'] * 703) + b'\n'
+        with stdin_as_string(io.BytesIO(row)):
+            output = self.get_output(['-H', '-I', '--default-header-format', 'excel'])
+        names = [cell.strip() for cell in output.splitlines()[0].split('|')[1:-1]]
+        self.assertEqual(names[25:28], ['Z', 'AA', 'AB'])
+        self.assertEqual(names[-2:], ['ZZ', 'AAA'])
+
+    def test_default_headers_unchanged(self):
+        with stdin_as_string(io.BytesIO(b','.join([b'x'] * 28) + b'\n')):
+            output = self.get_output(['-H', '-I'])
+        self.assertTrue(output.splitlines()[0].endswith('| aa | bb |'))
+
+    def test_excel_headers_keep_existing_names(self):
+        with stdin_as_string(io.BytesIO(b'campaign\nspring\n')):
+            output = self.get_output(['--default-header-format', 'excel'])
+        self.assertIn('campaign', output.splitlines()[0])
+
     def test_stdin(self):
         input_file = io.BytesIO(b'a,b,c\n1,2,3\n4,5,6\n')
 
