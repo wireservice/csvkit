@@ -4,7 +4,7 @@ import sys
 from unittest.mock import patch
 
 from csvkit.utilities.csvjson import CSVJSON, launch_new_instance
-from tests.utils import CSVKitTestCase, EmptyFileTests
+from tests.utils import CSVKitTestCase, EmptyFileTests, stdin_as_string
 
 
 class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
@@ -139,6 +139,19 @@ class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
         self.assertEqual(geojson['bbox'], [-95.28174, 32.33396, -95.28174, 32.33396])
         self.assertEqual(len(geojson['features']), 2)
         self.assertIsNone(geojson['features'][1]['geometry'])
+
+    def test_geojson_zero_and_false_properties(self):
+        data = b'lat,lon,stock,active,note\n1,2,0,false,\n3,4,12,true,open\n'
+        args = ['--lat', 'lat', '--lon', 'lon']
+
+        with stdin_as_string(io.BytesIO(data)):
+            features = json.loads(self.get_output(args))['features']
+        self.assertDictEqual(features[0]['properties'], {'stock': '0', 'active': False})
+        self.assertDictEqual(features[1]['properties'], {'stock': '12', 'active': True, 'note': 'open'})
+
+        with stdin_as_string(io.BytesIO(data)):
+            output = self.get_output(args + ['--stream'])
+        self.assertEqual([json.loads(line) for line in output.splitlines()], features)
 
     def test_geojson_zero_coordinates(self):
         geojson = json.loads(self.get_output(['--lat', 'latitude', '--lon', 'longitude',
