@@ -244,7 +244,7 @@ class CSVJSON(CSVKitUtility):
                 try:
                     lon = float(row[self.lon_column])
                     lat = float(row[self.lat_column])
-                except (TypeError, ValueError):
+                except (IndexError, TypeError, ValueError):
                     lon = None
                     lat = None
 
