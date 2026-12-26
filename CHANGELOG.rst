@@ -7,6 +7,7 @@ Unreleased
 -  feat: :doc:`/scripts/in2csv` guesses the ``ndjson`` format for files with :code:`.ndjson`, :code:`.jsonl` and :code:`.jl` extensions.
 -  fix: :code:`-C/--not-columns` now excludes the last column of an open-ended range (e.g. :code:`2-`).
 -  fix: :doc:`/scripts/in2csv` writes array-valued properties in GeoJSON as JSON (like object-valued properties), instead of as Python literals that JSON parsers can't read.
+-  fix: :doc:`/scripts/csvjson` keeps GeoJSON properties whose values are zero or :code:`false`.
 -  fix: :doc:`/scripts/csvstack` adds the group value to the first row of standard input, when using :code:`--no-header-row` with :code:`--groups` or :code:`--filenames`.
 -  fix: :doc:`/scripts/in2csv` writes non-ASCII characters in array-valued and object-valued GeoJSON properties as-is, instead of as :code:`\u` escapes.
 -  fix: Open-ended ranges (e.g. :code:`0-`) respect :code:`--zero`. Previously, with :code:`--zero`, ranges without a start began at the second column, and ranges without an end raised an error.
