@@ -126,6 +126,15 @@ class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
             self.assertIsInstance(geometry['coordinates'][0], float)
             self.assertIsInstance(geometry['coordinates'][1], float)
 
+    def test_geojson_column_indices(self):
+        # latitude/longitude are the 11th/12th columns (10th/11th zero-based).
+        for args in (['--lat', '11', '--lon', '12'], ['--zero', '--lat', '10', '--lon', '11']):
+            with self.subTest(args=args):
+                geojson = json.loads(self.get_output([*args, 'examples/test_geo.csv']))
+
+                self.assertEqual(geojson['bbox'], [-95.334619, 32.299076986939205, -95.250699, 32.351434])
+                self.assertEqual(geojson['features'][0]['geometry']['coordinates'], [-95.30181, 32.35066])
+
     def test_geojson_no_coordinates(self):
         geojson = json.loads(self.get_output(['--lat', 'latitude', '--lon', 'longitude',
                              'examples/test_geo_no_coordinates.csv']))
