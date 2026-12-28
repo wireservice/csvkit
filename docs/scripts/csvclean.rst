@@ -92,6 +92,8 @@ Fixes
       1,Alice
       2,Bob
 
+   Only columns in the header are checked for emptiness. If a row has more fields than the header, the extra fields are preserved.
+
 .. seealso::
 
    :code:`--header-normalize-space` under :ref:`csvclean-usage`.

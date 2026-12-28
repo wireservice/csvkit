@@ -172,10 +172,9 @@ class RowChecker:
                     )
                 )
 
-        # Narrow the buffered rows and the output header to the same columns the empty-columns check reports.
+        # Remove only the reported columns, keeping any fields beyond the header.
         if self.remove_empty_columns:
             empty = set(empty_columns)
-            keep = [i for i in range(len_column_names) if i not in empty]
-            self.output_column_names = [self.column_names[i] for i in keep]
+            self.output_column_names = [name for i, name in enumerate(self.column_names) if i not in empty]
             for row in output_rows:
-                yield [row[i] for i in keep if i < len(row)]
+                yield [value for i, value in enumerate(row) if i not in empty]
