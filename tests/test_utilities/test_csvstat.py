@@ -1,3 +1,4 @@
+import io
 import json
 import locale
 import sys
@@ -6,7 +7,7 @@ from unittest.mock import patch
 import agate
 
 from csvkit.utilities.csvstat import CSVStat, launch_new_instance
-from tests.utils import ColumnsTests, CSVKitTestCase, EmptyFileTests, NamesTests
+from tests.utils import ColumnsTests, CSVKitTestCase, EmptyFileTests, NamesTests, stdin_as_string
 
 
 class TestCSVStat(CSVKitTestCase, ColumnsTests, EmptyFileTests, NamesTests):
@@ -136,6 +137,14 @@ class TestCSVStat(CSVKitTestCase, ColumnsTests, EmptyFileTests, NamesTests):
         self.assertEqual(row[2], 'Text')
         self.assertNotIn('min', data[0])
         self.assertEqual(row[-2], 2.0)
+
+    def test_json_large_integers(self):
+        with stdin_as_string(io.BytesIO(b'id,label\n9007199254740992,A\n9007199254740993,B\n')):
+            stats = json.loads(self.get_output(['--json', '-c', 'id', '-']))[0]
+
+        self.assertEqual(stats['max'], 9007199254740993)
+        self.assertEqual(stats['sum'], 18014398509481985)
+        self.assertEqual([item['value'] for item in stats['freq']], [9007199254740992, 9007199254740993])
 
     def test_json_columns(self):
         output = self.get_output_as_io(['--json', '-c', '4', 'examples/realdata/ks_1033_data.csv'])
