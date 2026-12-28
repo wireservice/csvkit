@@ -4,7 +4,7 @@ import sys
 from unittest.mock import patch
 
 from csvkit.utilities.csvjson import CSVJSON, launch_new_instance
-from tests.utils import CSVKitTestCase, EmptyFileTests
+from tests.utils import CSVKitTestCase, EmptyFileTests, stdin_as_string
 
 
 class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
@@ -139,6 +139,14 @@ class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
         self.assertEqual(geojson['bbox'], [-95.28174, 32.33396, -95.28174, 32.33396])
         self.assertEqual(len(geojson['features']), 2)
         self.assertIsNone(geojson['features'][1]['geometry'])
+
+    def test_geojson_nonfinite_coordinates(self):
+        with stdin_as_string(io.BytesIO(b'lat,lon\nNaN,12\n42,-Infinity\n43,13\n')):
+            geojson = json.loads(self.get_output(['--lat', 'lat', '--lon', 'lon', '-']))
+
+        self.assertIsNone(geojson['features'][0]['geometry'])
+        self.assertIsNone(geojson['features'][1]['geometry'])
+        self.assertEqual(geojson['bbox'], [13, 43, 13, 43])
 
     def test_geojson_zero_coordinates(self):
         geojson = json.loads(self.get_output(['--lat', 'latitude', '--lon', 'longitude',
