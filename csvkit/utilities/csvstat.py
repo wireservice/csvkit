@@ -222,6 +222,12 @@ class CSVStat(CSVKitUtility):
                 self.print_stats(table, column_ids, stats)
 
     def is_finite_decimal(self, value):
+        """
+        Return True only for a finite ``Decimal``.
+
+        ``NaN`` and infinities are False, and so are finite values of
+        other numeric types such as ``int`` and ``float``.
+        """
         return isinstance(value, Decimal) and value.is_finite()
 
     def _calculate_stat(self, table, column_id, op_name, op_data, **kwargs):
@@ -364,6 +370,16 @@ class CSVStat(CSVKitUtility):
 
 
 def format_decimal(d, f='%.3f', no_grouping_separator=False):
+    """
+    Format `d` with the printf-style format `f` in the current locale.
+
+    Thousands grouping follows the locale unless
+    `no_grouping_separator` is set. Trailing zeros after the decimal
+    point are stripped, along with the point itself if nothing
+    follows it, so ``1.500`` becomes ``"1.5"`` and ``2.000`` becomes
+    ``"2"``; a format with no decimal point leaves trailing zeros
+    untouched.
+    """
     formatted = locale.format_string(f, d, grouping=not no_grouping_separator)
     decimal_point = locale.localeconv()['decimal_point']
     if decimal_point and decimal_point in formatted:
@@ -373,14 +389,29 @@ def format_decimal(d, f='%.3f', no_grouping_separator=False):
 
 # These are accessed via: globals().get(f'get_{op_name}')
 def get_type(table, column_id, **kwargs):
+    """
+    Return the class name of the column's agate data type, e.g.
+    ``"Number"`` or ``"Text"``.
+    """
     return f'{table.columns[column_id].data_type.__class__.__name__}'
 
 
 def get_unique(table, column_id, **kwargs):
+    """
+    Return how many distinct values the column holds, as counted by
+    agate's ``values_distinct()``.
+    """
     return len(table.columns[column_id].values_distinct())
 
 
 def get_freq(table, column_id, freq_count=5, **kwargs):
+    """
+    Return the `freq_count` most common values in the column as a
+    list of ``{"value": ..., "count": ...}`` dicts, most frequent
+    first. Values tied on count keep the order in which they first
+    appear in the column; asking for more than the number of
+    distinct values simply returns all of them.
+    """
     values = table.columns[column_id].values()
     return [
         {'value': r[0], 'count': r[1]}
