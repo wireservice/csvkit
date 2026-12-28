@@ -193,6 +193,16 @@ class TestCSVClean(CSVKitTestCase, EmptyFileTests):
                 ['x'],
             ])
 
+    def test_remove_empty_columns_long_row(self):
+        input_file = io.BytesIO(b'a,b,c\n1,,3,extra,more\n4,,6\n')
+
+        with stdin_as_string(input_file):
+            self.assertCleaned(['--remove-empty-columns'], [
+                ['a', 'c'],
+                ['1', '3', 'extra', 'more'],
+                ['4', '6'],
+            ])
+
     def test_remove_empty_columns_counts_omitted_rows(self):
         # 'c' has a value only in the omitted (long) row, so it is not empty in every data row and must be kept,
         # even though it is empty in every row written to output.
