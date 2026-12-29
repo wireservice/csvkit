@@ -7,6 +7,17 @@ import agate
 from csvkit.cli import CSVKitUtility, isatty, match_column_identifier
 
 
+def _first_non_null_key(key_names):
+    def get_key(row):
+        for name in key_names:
+            value = row[name]
+            if value is not None:
+                return value
+        return None
+
+    return get_key
+
+
 class CSVJoin(CSVKitUtility):
     description = 'Execute a SQL-like join to merge CSV files on a specified column or columns.'
     epilog = "Note that the join operation requires reading all files into memory. Don't try this on very large files."
@@ -104,8 +115,13 @@ class CSVJoin(CSVKitUtility):
                 jointab = agate.Table.join(jointab, table, join_column_ids[-1], join_column_ids[-(i + 2)])
         elif self.args.outer_join:
             # Full outer join
+            outer_key_names = [jointab.column_names[join_column_ids[0]]]
             for i, table in enumerate(tables[1:]):
-                jointab = agate.Table.join(jointab, table, join_column_ids[0], join_column_ids[i + 1], full_outer=True)
+                left_key = join_column_ids[0] if i == 0 else _first_non_null_key(outer_key_names)
+                prev_columns = len(jointab.column_names)
+                right_key_index = join_column_ids[i + 1]
+                jointab = agate.Table.join(jointab, table, left_key, right_key_index, full_outer=True)
+                outer_key_names.append(jointab.column_names[prev_columns + right_key_index])
         elif self.args.columns:
             # Inner join
             for i, table in enumerate(tables[1:]):

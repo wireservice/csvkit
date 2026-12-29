@@ -1,6 +1,8 @@
 import os
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from csvkit.utilities.csvjoin import CSVJoin, launch_new_instance
@@ -67,6 +69,24 @@ class TestCSVJoin(CSVKitTestCase, EmptyFileTests):
     def test_outer(self):
         output = self.get_output_as_io(['-c', 'a', '--outer', 'examples/join_a.csv', 'examples/join_b.csv'])
         self.assertEqual(len(output.readlines()), 6)
+
+    def test_outer_multiple_files(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            directory = Path(tmp_dir)
+            a = directory / 'a.csv'
+            b = directory / 'b.csv'
+            c = directory / 'c.csv'
+            a.write_text('ka,a\nX,A\n', encoding='utf-8')
+            b.write_text('b,kb\nB,Y\n', encoding='utf-8')
+            c.write_text('kc,c\nY,C\n', encoding='utf-8')
+            self.assertRows(
+                ['-I', '--outer', '-c', 'ka,kb,kc', str(a), str(b), str(c)],
+                [
+                    ['ka', 'a', 'b', 'kb', 'kc', 'c'],
+                    ['X', 'A', '', '', '', ''],
+                    ['', '', 'B', 'Y', 'Y', 'C'],
+                ],
+            )
 
     def test_left_short_columns(self):
         output = self.get_output_as_io(['-c', 'a', 'examples/join_a_short.csv', 'examples/join_b.csv'])
