@@ -21,6 +21,7 @@ Unreleased
 -  fix: :doc:`/scripts/csvjson`, when outputting GeoJSON, includes properties whose values are 0 or false.
 -  fix: :doc:`/scripts/csvclean`, with :code:`--join-short-rows`, no longer raises an error if the first short row is empty.
 -  fix: :doc:`/scripts/csvclean`, with :code:`--join-short-rows` and :code:`--length-mismatch`, no longer raises an error when joining short rows.
+-  fix: :doc:`/scripts/csvstat`, with :code:`--count`, outputs 0 for empty input, instead of -1.
 -  fix: :doc:`/scripts/csvgrep` :code:`-f/--file` strips only line separators from each line of the file, as documented, not trailing whitespace.
 
 2.2.0 - December 15, 2025
