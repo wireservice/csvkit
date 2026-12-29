@@ -1,5 +1,5 @@
 name: Auto-merge
-on: pull_request_target
+on: pull_request
 jobs:
   automerge:
     uses: open-contracting/.github/.github/workflows/automerge.yml@main
