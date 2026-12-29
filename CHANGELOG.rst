@@ -20,6 +20,7 @@ Unreleased
 -  fix: :doc:`/scripts/in2csv`, if a GeoJSON feature's properties are :code:`null`, no longer raises an error.
 -  fix: :doc:`/scripts/csvjson`, when outputting GeoJSON, includes properties whose values are 0 or false.
 -  fix: :doc:`/scripts/csvclean`, with :code:`--join-short-rows`, no longer raises an error if the first short row is empty.
+-  fix: :doc:`/scripts/csvclean`, with :code:`--join-short-rows` and :code:`--length-mismatch`, no longer raises an error when joining short rows.
 -  fix: :doc:`/scripts/csvgrep` :code:`-f/--file` strips only line separators from each line of the file, as documented, not trailing whitespace.
 
 2.2.0 - December 15, 2025

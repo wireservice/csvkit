@@ -128,3 +128,4 @@ The following individuals have contributed code to csvkit:
 * Waseem Mushtaq
 * FFspiky
 * Rahul
+* Samarth Jaiswal
