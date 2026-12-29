@@ -27,6 +27,8 @@ csvkit's tools share a set of common command-line arguments. Not every argument 
                          file.
    -e ENCODING, --encoding ENCODING
                          Specify the encoding of the input CSV file.
+   --encoding-errors {strict,replace,ignore}
+                         How to handle decoding errors in text input.
    -L LOCALE, --locale LOCALE
                          Specify the locale (en_US) of any formatted numbers.
    -S, --skipinitialspace
@@ -59,6 +61,8 @@ csvkit's tools share a set of common command-line arguments. Not every argument 
    -V, --version         Display version information and exit.
 
 These arguments can be used to override csvkit's default "smart" parsing of CSV files. This may be necessary, for example, if the input file uses a particularly unusual quoting style or has an encoding that is incompatible with UTF-8.
+
+Text input uses strict decoding by default. For files and piped input with occasional invalid bytes, use :code:`--encoding-errors replace` to mark undecodable input with the Unicode replacement character (U+FFFD). Use :code:`--encoding-errors ignore` to discard undecodable bytes. Both options apply during decoding, before rows are parsed or filtered.
 
 For example, to disable CSV sniffing, set :code:`--snifflimit 0` and then, if necessary, set the :code:`--delimiter` and :code:`--quotechar` options yourself. Or, set :code:`--snifflimit -1` to use the entire file as the sample, instead of the first 1024 bytes.
 

@@ -1,8 +1,11 @@
+import io
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from csvkit.utilities.csvgrep import CSVGrep, launch_new_instance
-from tests.utils import ColumnsTests, CSVKitTestCase, EmptyFileTests, NamesTests
+from tests.utils import ColumnsTests, CSVKitTestCase, EmptyFileTests, NamesTests, stdin_as_string
 
 
 class TestCSVGrep(CSVKitTestCase, ColumnsTests, EmptyFileTests, NamesTests):
@@ -51,6 +54,25 @@ class TestCSVGrep(CSVKitTestCase, ColumnsTests, EmptyFileTests, NamesTests):
             ['foo', 'bar', 'baz'],
             ['4', '5', 'ʤ'],
         ])
+
+    def test_encoding_errors(self):
+        data = b'state,note\nkeep,caf\xc3\xa9\nkeep,"bad\xff\nfield"\nskip,ignored\nkeep,after\n'
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'data.csv'
+            path.write_bytes(data)
+
+            for mode, replacement in [('replace', '\ufffd'), ('ignore', '')]:
+                args = ['-c', 'state', '-m', 'keep', '--encoding-errors', mode]
+                rows = [
+                    ['state', 'note'],
+                    ['keep', 'café'],
+                    ['keep', f'bad{replacement}\nfield'],
+                    ['keep', 'after'],
+                ]
+                with self.subTest(mode=mode, source='file'):
+                    self.assertRows([*args, str(path)], rows)
+                with stdin_as_string(io.BytesIO(data)), self.subTest(mode=mode, source='stdin'):
+                    self.assertRows(args, rows)
 
     def test_no_match(self):
         self.assertRows(['-c', '1', '-m', 'NO MATCH', 'examples/dummy.csv'], [
