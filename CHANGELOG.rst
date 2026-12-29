@@ -18,6 +18,7 @@ Unreleased
 -  fix: :doc:`/scripts/csvstat`, when using :code:`--decimal-format` without decimal places (e.g. :code:`%.0f`), no longer strips trailing zeros (e.g. 100 was output as 1).
 -  fix: :doc:`/scripts/csvstat`, in locales that use a decimal comma (e.g. :code:`de_DE`), no longer appends a decimal separator to whole numbers.
 -  fix: :doc:`/scripts/in2csv`, if a GeoJSON feature's properties are :code:`null`, no longer raises an error.
+-  fix: :doc:`/scripts/csvjson`, when outputting GeoJSON, includes properties whose values are 0 or false.
 -  fix: :doc:`/scripts/csvgrep` :code:`-f/--file` strips only line separators from each line of the file, as documented, not trailing whitespace.
 
 2.2.0 - December 15, 2025
