@@ -13,6 +13,19 @@ class TestCSVFormat(CSVKitTestCase, EmptyFileTests):
         with patch.object(sys, 'argv', [self.Utility.__name__.lower(), 'examples/dummy.csv']):
             launch_new_instance()
 
+    def test_describe(self):
+        with stdin_as_string(io.BytesIO(b'key;value\n1;"a;b"\n2;"x;y"\n')):
+            self.assertLines(['--describe'], ["Delimiter: ';'", f'Quote character: {chr(34)!r}'])
+
+    def test_describe_skip_lines(self):
+        with stdin_as_string(io.BytesIO(b'metadata\nkey|value\n1|2\n')):
+            self.assertLines(['--describe', '--skip-lines', '1'], ["Delimiter: '|'", f'Quote character: {chr(34)!r}'])
+
+    def test_describe_empty_input(self):
+        with stdin_as_string(io.BytesIO(b'')), self.assertRaises(SystemExit) as error:
+            self.assertLines(['--describe'], [])
+        self.assertEqual(error.exception.code, 2)
+
     def test_skip_lines(self):
         self.assertLines(['--skip-lines', '3', '-D', '|', 'examples/test_skip_lines.csv'], [
             'a|b|c',

@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+import csv
 import itertools
 import sys
 
@@ -12,6 +13,9 @@ class CSVFormat(CSVKitUtility):
     override_flags = ['I']
 
     def add_arguments(self):
+        self.argparser.add_argument(
+            '--describe', action='store_true',
+            help='Report the inferred input delimiter and quote character instead of converting the file.')
         self.argparser.add_argument(
             '-E', '--skip-header', dest='skip_header', action='store_true',
             help='Do not output a header row.')
@@ -71,6 +75,16 @@ class CSVFormat(CSVKitUtility):
     def main(self):
         if self.additional_input_expected():
             sys.stderr.write('No input file or piped data provided. Waiting for standard input:\n')
+
+        if self.args.describe:
+            sample = self.skip_lines().read(1024)
+            try:
+                dialect = csv.Sniffer().sniff(sample)
+            except csv.Error:
+                self.argparser.error('Could not infer a CSV dialect from the input sample.')
+
+            self.output_file.write(f'Delimiter: {dialect.delimiter!r}\nQuote character: {dialect.quotechar!r}\n')
+            return
 
         writer = agate.csv.writer(self.output_file, **self.writer_kwargs)
 
