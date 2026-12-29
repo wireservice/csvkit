@@ -130,3 +130,4 @@ The following individuals have contributed code to csvkit:
 * Rahul
 * Samarth Jaiswal
 * xudukongju
+* boyf59149-glitch
