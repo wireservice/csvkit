@@ -116,6 +116,18 @@ class FixedWidthRowParser:
                 raise ValueError("Error reading schema at line %i: %s" % (i + 2, e))
 
     def parse(self, line):
+        """
+        Return the field values in a fixed-width ``line`` as a list of
+        strings, in schema order.
+
+        Each value is the slice starting at the field's ``start`` and
+        spanning ``length`` characters, stripped of surrounding
+        whitespace; whitespace inside the slice is kept. Fields may
+        overlap or leave gaps, and characters outside every field are
+        ignored. A line too short for a field yields a truncated
+        value, or an empty string when the line ends before the field
+        starts, rather than raising.
+        """
         values = []
 
         for field in self.fields:
@@ -132,6 +144,14 @@ class FixedWidthRowParser:
 
     @property
     def headers(self):
+        """
+        Return the field names from the schema, in schema order.
+
+        A new list is built on each access, so mutating the returned
+        list does not affect the parser. Duplicate names are kept as
+        they appear; only ``parse_dict`` collapses them, since it
+        zips these names with the parsed values into a dict.
+        """
         return [field.name for field in self.fields]
 
 
