@@ -12,12 +12,20 @@ Unreleased
 -  fix: Open-ended ranges (e.g. :code:`0-`) respect :code:`--zero`. Previously, with :code:`--zero`, ranges without a start began at the second column, and ranges without an end raised an error.
 -  fix: :doc:`/scripts/csvstack` reads all rows from inputs that can't be reopened, like process substitution (e.g. :code:`<(cmd)`) and named pipes. Previously, these rows were dropped.
 -  fix: :doc:`/scripts/csvstack` applies :code:`--skip-lines` to standard input (:code:`-`) if it isn't the first input, when using :code:`--no-header-row`.
+-  feat: Suggest :code:`--snifflimit 0` if the input isn't seekable.
 -  docs: The man pages build on Windows.
 -  fix: :doc:`/scripts/csvformat` no longer raises an error on empty input with :code:`--skip-header` or :code:`--no-header-row` (including input that :code:`--skip-lines` empties).
 -  fix: :doc:`/scripts/csvjson` with :code:`--lat` and :code:`--lon` no longer raises an error on rows with blank or invalid coordinates, or with a latitude or longitude of 0 (e.g. on the equator). Rows with blank or invalid coordinates have a :code:`null` geometry.
 -  fix: :doc:`/scripts/csvstat`, when using :code:`--decimal-format` without decimal places (e.g. :code:`%.0f`), no longer strips trailing zeros (e.g. 100 was output as 1).
 -  fix: :doc:`/scripts/csvstat`, in locales that use a decimal comma (e.g. :code:`de_DE`), no longer appends a decimal separator to whole numbers.
 -  fix: :doc:`/scripts/in2csv` respects :code:`--linenumbers` when converting fixed-width and GeoJSON files.
+-  fix: :doc:`/scripts/in2csv`, if a GeoJSON feature's properties are :code:`null`, no longer raises an error.
+-  fix: :doc:`/scripts/csvjson`, when outputting GeoJSON, includes properties whose values are 0 or false.
+-  fix: :doc:`/scripts/csvclean`, with :code:`--join-short-rows`, no longer raises an error if the first short row is empty.
+-  fix: :doc:`/scripts/csvclean`, with :code:`--join-short-rows` and :code:`--length-mismatch`, no longer raises an error when joining short rows.
+-  fix: :doc:`/scripts/csvstat`, with :code:`--count`, outputs 0 for empty input, instead of -1.
+-  feat: :doc:`/scripts/sql2csv` adds a :code:`-b/--parameter` option to bind a named parameter in the query (e.g. :code:`:name`) to a string value.
+-  feat: Add a :doc:`/scripts/csvkit` command to display the installed version and available tools.
 -  fix: :doc:`/scripts/csvgrep` :code:`-f/--file` strips only line separators from each line of the file, as documented, not trailing whitespace.
 
 2.2.0 - December 15, 2025

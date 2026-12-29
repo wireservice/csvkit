@@ -1,5 +1,6 @@
 import io
 import sys
+from contextlib import redirect_stderr
 from unittest.mock import patch
 
 from agate import config
@@ -163,3 +164,12 @@ class TestCSVLook(CSVKitTestCase, EmptyFileTests):
             ])
 
         input_file.close()
+
+    def test_not_seekable(self):
+        CSVLook(['examples/dummy.csv'])  # installs the exception handler
+
+        f = io.StringIO()
+        with redirect_stderr(f):
+            sys.excepthook(io.UnsupportedOperation, io.UnsupportedOperation('underlying stream is not seekable'), None)
+
+        self.assertIn('--snifflimit 0', f.getvalue())
