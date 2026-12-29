@@ -523,8 +523,8 @@ def _resolve_column_identifier(identifier, column_names, column_offset, ignore_u
     Resolve a single column identifier (a name, a 1-based index, or an integer range) to a list of indices.
 
     An unmatched name or index is skipped if ``ignore_unknown_columns`` is set, and raises otherwise. A
-    malformed range, or a range that references a nonexistent column, is skipped if ``ignore_invalid_range``
-    is set, and raises otherwise.
+    malformed range is skipped if ``ignore_invalid_range`` is set, and raises otherwise. With that flag,
+    a partially valid range keeps only the columns that exist.
     """
     try:
         return [match_column_identifier(column_names, identifier, column_offset)]
@@ -547,15 +547,11 @@ def _resolve_column_identifier(identifier, column_names, column_offset, ignore_u
             raise ColumnIdentifierError(
                 "Invalid range %s. Ranges must be two integers separated by a - or : character." % identifier)
 
-        indices = []
-        for index in range(a, b):
-            try:
-                indices.append(match_column_identifier(column_names, index, column_offset))
-            except ColumnIdentifierError:
-                if ignore_invalid_range:
-                    continue
-                raise
-        return indices
+        if ignore_invalid_range:
+            a = max(a, column_offset)
+            b = min(b, len(column_names) + column_offset)
+
+        return [match_column_identifier(column_names, index, column_offset) for index in range(a, b)]
 
 
 def parse_column_identifiers(ids, column_names, column_offset=1, excluded_columns=None, ignore_unknown_columns=False):

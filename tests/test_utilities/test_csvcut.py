@@ -67,6 +67,12 @@ class TestCSVCut(CSVKitTestCase, ColumnsTests, EmptyFileTests, NamesTests):
             ['1', '3'],
         ])
 
+    def test_ignore_unknown_columns_in_ranges(self):
+        self.assertRows(['-c', '3-100,5-8,0:1', '--ignore-unknown-columns', 'examples/dummy.csv'], [
+            ['c', 'a'],
+            ['3', '1'],
+        ])
+
     def test_include_and_exclude(self):
         self.assertRows(['-c', '1,3', '-C', '3', 'examples/dummy.csv'], [
             ['a'],
