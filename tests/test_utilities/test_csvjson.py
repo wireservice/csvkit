@@ -65,6 +65,58 @@ class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
         js = json.loads(self.get_output(['--no-inference', 'examples/dummy.csv']))
         self.assertDictEqual(js[0], {'a': '1', 'c': '3', 'b': '2'})
 
+    def test_integers(self):
+        js = json.loads(self.get_output(['--integers', 'examples/test_integers.csv']))
+        self.assertEqual(js, [
+            {'id': 1, 'integer': 862, 'float': 1.5, 'big': 12345678901234567890,
+             'latitude': 32.35066, 'longitude': -95.30181},
+            {'id': 2, 'integer': -3, 'float': 2, 'big': None, 'latitude': 32.33396, 'longitude': -95.28174},
+        ])
+        self.assertIsInstance(js[0]['integer'], int)
+        self.assertIsInstance(js[0]['float'], float)
+        self.assertIsInstance(js[1]['float'], int)
+
+    def test_integers_default(self):
+        js = json.loads(self.get_output(['examples/test_integers.csv']))
+        self.assertIsInstance(js[0]['integer'], float)
+        self.assertEqual(js[0]['big'], 1.2345678901234567e+19)
+
+    def test_integers_keying(self):
+        js = json.loads(self.get_output(['--integers', '-k', 'id', 'examples/test_integers.csv']))
+        self.assertEqual(list(js), ['1', '2'])
+        self.assertEqual(js['1']['integer'], 862)
+        self.assertIsInstance(js['1']['integer'], int)
+
+    def test_integers_stream(self):
+        self.assertLines(['--integers', '--stream', 'examples/testjson_converted.csv'], [
+            '{"text": "Chicago Reader", "float": 1, "datetime": "1971-01-01T04:14:00", "boolean": true, "time": "4:14:00", "date": "1971-01-01", "integer": 40}',  # noqa: E501
+            '{"text": "Chicago Sun-Times", "float": 1.27, "datetime": "1948-01-01T14:57:13", "boolean": true, "time": "14:57:13", "date": "1948-01-01", "integer": 63}',  # noqa: E501
+            '{"text": "Chicago Tribune", "float": 41800000.01, "datetime": "1920-01-01T00:00:00", "boolean": false, "time": "0:00:00", "date": "1920-01-01", "integer": 164}',  # noqa: E501
+            '{"text": "This row has blanks", "float": null, "datetime": null, "boolean": null, "time": null, "date": null, "integer": null}',  # noqa: E501
+            '{"text": "Unicode! Σ", "float": null, "datetime": null, "boolean": null, "time": null, "date": null, "integer": null}',  # noqa: E501
+        ])
+
+    def test_integers_no_inference(self):
+        js = json.loads(self.get_output(['--integers', '--no-inference', 'examples/test_integers.csv']))
+        self.assertEqual(js[0]['integer'], '862')
+        self.assertEqual(js[1]['float'], '2.0')
+
+    def test_integers_geojson(self):
+        geojson = json.loads(self.get_output(['--integers', '--lat', 'latitude', '--lon', 'longitude', '-k', 'id',
+                                              'examples/test_integers.csv']))
+        feature = geojson['features'][0]
+        self.assertEqual(feature['id'], 1)
+        self.assertEqual(feature['properties'], {'integer': 862, 'float': '1.5', 'big': 12345678901234567890})
+        self.assertEqual(feature['geometry']['coordinates'], [-95.30181, 32.35066])
+        self.assertEqual(geojson['features'][1]['properties'], {'integer': -3, 'float': 2})
+
+    def test_integers_ndgeojson(self):
+        self.assertLines(['--integers', '--lat', 'latitude', '--lon', 'longitude', '--stream',
+                          'examples/test_integers.csv'], [
+            '{"type": "Feature", "properties": {"id": 1, "integer": 862, "float": "1.5", "big": 12345678901234567890}, "geometry": {"type": "Point", "coordinates": [-95.30181, 32.35066]}}',  # noqa: E501
+            '{"type": "Feature", "properties": {"id": 2, "integer": -3, "float": 2}, "geometry": {"type": "Point", "coordinates": [-95.28174, 32.33396]}}',  # noqa: E501
+        ])
+
     def test_indentation(self):
         output = self.get_output(['-i', '4', 'examples/dummy.csv'])
         js = json.loads(output)

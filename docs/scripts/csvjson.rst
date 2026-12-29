@@ -16,7 +16,7 @@ Converts a CSV file into JSON or GeoJSON (depending on flags):
                   [-H] [-K SKIP_LINES] [-v] [-l] [--zero] [-V] [-i INDENT]
                   [-k KEY] [--lat LAT] [--lon LON] [--type TYPE]
                   [--geometry GEOMETRY] [--crs CRS] [--no-bbox] [--stream]
-                  [-y SNIFF_LIMIT] [-I]
+                  [-y SNIFF_LIMIT] [-I] [--integers]
                   [FILE]
 
    Convert a CSV file into JSON (or GeoJSON).
@@ -54,8 +54,11 @@ Converts a CSV file into JSON or GeoJSON (depending on flags):
                            bytes. Specify "0" to disable sniffing entirely, or
                            "-1" to sniff the entire file.
      -I, --no-inference    Disable type inference (and --locale, --date-format,
-                           --datetime-format, --no-leading-zeroes) when parsing
-                           the input.
+                           --datetime-format, --no-leading-zeroes, --integers)
+                           when parsing the input.
+     --integers            Output numbers without a fractional part as integers
+                           (e.g. 862 instead of 862.0). Other numbers are output
+                           as before.
 
 See also: :doc:`../common_arguments`.
 
