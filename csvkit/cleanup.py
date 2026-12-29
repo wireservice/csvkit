@@ -17,7 +17,7 @@ def join_rows(rows, separator):
         The string with which to join the cells.
     """
     rows = list(rows)
-    fixed_row = rows[0][:]
+    fixed_row = rows[0][:] or ['']
 
     for row in rows[1:]:
         if len(row) == 0:

@@ -127,3 +127,4 @@ The following individuals have contributed code to csvkit:
 * sakura168899-debug
 * Waseem Mushtaq
 * FFspiky
+* Rahul
