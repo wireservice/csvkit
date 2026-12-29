@@ -164,23 +164,24 @@ class CSVJSON(CSVKitUtility):
         def __init__(self, args, column_names):
             self.args = args
             self.column_names = column_names
+            column_offset = 0 if self.args.zero_based else 1
 
-            self.lat_column = match_column_identifier(column_names, self.args.lat, self.args.zero_based)
+            self.lat_column = match_column_identifier(column_names, self.args.lat, column_offset)
 
-            self.lon_column = match_column_identifier(column_names, self.args.lon, self.args.zero_based)
+            self.lon_column = match_column_identifier(column_names, self.args.lon, column_offset)
 
             if self.args.type:
-                self.type_column = match_column_identifier(column_names, self.args.type, self.args.zero_based)
+                self.type_column = match_column_identifier(column_names, self.args.type, column_offset)
             else:
                 self.type_column = None
 
             if self.args.geometry:
-                self.geometry_column = match_column_identifier(column_names, self.args.geometry, self.args.zero_based)
+                self.geometry_column = match_column_identifier(column_names, self.args.geometry, column_offset)
             else:
                 self.geometry_column = None
 
             if self.args.key:
-                self.id_column = match_column_identifier(column_names, self.args.key, self.args.zero_based)
+                self.id_column = match_column_identifier(column_names, self.args.key, column_offset)
             else:
                 self.id_column = None
 
