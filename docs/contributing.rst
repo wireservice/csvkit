@@ -15,7 +15,7 @@ Getting started
 
 .. code-block:: bash
 
-   git clone git://github.com/wireservice/csvkit.git
+   git clone https://github.com/wireservice/csvkit.git
    cd csvkit
    pip install -e .[test]
 
