@@ -101,3 +101,17 @@ class TestCli(unittest.TestCase):
 
         target = list(range(0, len(self.headers)))
         self.assertEqual(target, parse_column_identifiers('0:', self.headers, column_offset=0))
+
+    def test_range_notation_reversed(self):
+        # A reversed range selects no columns; report it instead of silently
+        # producing empty output.
+        for ids in ('3-1', '3:1', '2-0'):
+            with self.assertRaises(ColumnIdentifierError):
+                parse_column_identifiers(ids, self.headers)
+        with self.assertRaises(ColumnIdentifierError):
+            parse_column_identifiers(None, self.headers, excluded_columns='3-1')
+        # With --ignore-unknown-columns, it is skipped like other invalid ranges.
+        self.assertEqual(
+            [0],
+            parse_column_identifiers('id,3-1', self.headers, ignore_unknown_columns=True),
+        )

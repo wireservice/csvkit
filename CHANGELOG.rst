@@ -1,6 +1,7 @@
 Unreleased
 ----------
 
+-  fix: A reversed column range (e.g. :code:`csvcut -c 3-1`) now raises an error instead of silently selecting no columns. (:pr:`1451`)
 -  fix: :doc:`/scripts/csvgrep` treats an empty :code:`--regex` or :code:`--match` pattern as matching every value. Previously, with an empty pattern, :code:`--any-match` matched no rows, and :code:`--any-match --invert-match` matched every row. (:pr:`1372`)
 -  feat: :doc:`/scripts/csvcut` adds an :code:`--ignore-unknown-columns` option to skip identifiers in :code:`-c/--columns` that do not match a column in the input. (:pr:`1340`)
 -  feat: :doc:`/scripts/csvclean` adds a :code:`--remove-empty-columns` option to remove empty columns from standard output. (:pr:`1343`)
