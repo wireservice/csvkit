@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 
 import json
+import math
 import sys
 from collections import OrderedDict
 
@@ -244,6 +245,8 @@ class CSVJSON(CSVKitUtility):
                 try:
                     lon = float(row[self.lon_column])
                     lat = float(row[self.lat_column])
+                    if not (math.isfinite(lon) and math.isfinite(lat)):
+                        return None
                 except (TypeError, ValueError):
                     lon = None
                     lat = None

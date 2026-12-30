@@ -151,6 +151,14 @@ class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
         self.assertEqual(len(geojson['features']), 2)
         self.assertIsNone(geojson['features'][1]['geometry'])
 
+    def test_geojson_nonfinite_coordinates(self):
+        with stdin_as_string(io.BytesIO(b'lat,lon\nNaN,12\n42,-Infinity\n43,13\n')):
+            geojson = json.loads(self.get_output(['--lat', 'lat', '--lon', 'lon', '-']))
+
+        self.assertIsNone(geojson['features'][0]['geometry'])
+        self.assertIsNone(geojson['features'][1]['geometry'])
+        self.assertEqual(geojson['bbox'], [13, 43, 13, 43])
+
     def test_geojson_zero_coordinates(self):
         geojson = json.loads(self.get_output(['--lat', 'latitude', '--lon', 'longitude',
                              'examples/test_geo_zero.csv']))
