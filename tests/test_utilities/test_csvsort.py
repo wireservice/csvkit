@@ -98,3 +98,64 @@ class TestCSVSort(CSVKitTestCase, ColumnsTests, EmptyFileTests, NamesTests):
             ])
 
         input_file.close()
+
+    def test_sort_mixed_direction_by_index(self):
+        input_file = io.BytesIO(b'a,b,c\nx,1,10\nx,2,30\nx,3,20\ny,4,5\n')
+        with stdin_as_string(input_file):
+            self.assertRows(['-c', '1,~3'], [
+                ['a', 'b', 'c'],
+                ['x', '2', '30'],
+                ['x', '3', '20'],
+                ['x', '1', '10'],
+                ['y', '4', '5'],
+            ])
+
+    def test_sort_mixed_direction_by_name(self):
+        input_file = io.BytesIO(b'a,b,c\nx,1,10\nx,2,30\nx,3,20\ny,4,5\n')
+        with stdin_as_string(input_file):
+            self.assertRows(['-c', 'a,~c'], [
+                ['a', 'b', 'c'],
+                ['x', '2', '30'],
+                ['x', '3', '20'],
+                ['x', '1', '10'],
+                ['y', '4', '5'],
+            ])
+
+    def test_sort_descending_with_reverse(self):
+        # -r flips every column, so a "~" column becomes ascending.
+        input_file = io.BytesIO(b'a,b,c\nx,1,10\nx,2,30\nx,3,20\ny,4,5\n')
+        with stdin_as_string(input_file):
+            self.assertRows(['-c', 'a,~c', '-r'], [
+                ['a', 'b', 'c'],
+                ['y', '4', '5'],
+                ['x', '1', '10'],
+                ['x', '3', '20'],
+                ['x', '2', '30'],
+            ])
+
+    def test_sort_descending_nulls_first(self):
+        input_file = io.BytesIO(b'a,b\nx,\nx,5\nx,3\n')
+        with stdin_as_string(input_file):
+            self.assertRows(['-c', '~b'], [
+                ['a', 'b'],
+                ['x', ''],
+                ['x', '5'],
+                ['x', '3'],
+            ])
+
+    def test_sort_descending_ignore_case(self):
+        input_file = io.BytesIO(b'a,b\nx,banana\nx,Apple\nx,cherry\n')
+        with stdin_as_string(input_file):
+            self.assertRows(['-i', '-c', '~b'], [
+                ['a', 'b'],
+                ['x', 'cherry'],
+                ['x', 'banana'],
+                ['x', 'Apple'],
+            ])
+
+    def test_sort_descending_range_is_invalid(self):
+        input_file = io.BytesIO(b'a,b,c\nx,1,10\n')
+        with stdin_as_string(input_file):
+            with self.assertRaises(Exception) as context:
+                self.get_output(['-c', '~1-2'])
+        self.assertIn("A range cannot be prefixed with '~'", str(context.exception))
