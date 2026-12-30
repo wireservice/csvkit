@@ -58,6 +58,18 @@ class TestSQL2CSV(CSVKitTestCase, EmptyFileTests):
         self.assertTrue('question' in csv)
         self.assertTrue('54' in csv)
 
+    def test_bind_parameter(self):
+        self.assertRows(['--query', 'select :value as value', '--parameter', 'value', "O'Reilly"], [
+            ['value'],
+            ["O'Reilly"],
+        ])
+
+    def test_bind_parameters(self):
+        self.assertRows(['--query', 'select :a as a, :b as b', '-b', 'a', '00123', '-b', 'b', 'None'], [
+            ['a', 'b'],
+            ['00123', 'None'],
+        ])
+
     def test_file(self):
         csv = self.get_output(['examples/test.sql'])
 
