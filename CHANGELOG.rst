@@ -2,23 +2,31 @@ Unreleased
 ----------
 
 -  feat: Add :doc:`/scripts/csvslice` to select a range of data rows while preserving the header row.
--  fix: :doc:`/scripts/csvgrep` treats an empty :code:`--regex` or :code:`--match` pattern as matching every value. Previously, with an empty pattern, :code:`--any-match` matched no rows, and :code:`--any-match --invert-match` matched every row.
--  feat: :doc:`/scripts/csvcut` adds an :code:`--ignore-unknown-columns` option to skip identifiers in :code:`-c/--columns` that do not match a column in the input.
--  feat: :doc:`/scripts/csvclean` adds a :code:`--remove-empty-columns` option to remove empty columns from standard output.
--  feat: :doc:`/scripts/in2csv` guesses the ``ndjson`` format for files with :code:`.ndjson`, :code:`.jsonl` and :code:`.jl` extensions.
--  fix: :code:`-C/--not-columns` now excludes the last column of an open-ended range (e.g. :code:`2-`).
--  fix: :doc:`/scripts/in2csv` writes array-valued properties in GeoJSON as JSON (like object-valued properties), instead of as Python literals that JSON parsers can't read.
--  fix: :doc:`/scripts/csvstack` adds the group value to the first row of standard input, when using :code:`--no-header-row` with :code:`--groups` or :code:`--filenames`.
+-  fix: :doc:`/scripts/csvgrep` treats an empty :code:`--regex` or :code:`--match` pattern as matching every value. Previously, with an empty pattern, :code:`--any-match` matched no rows, and :code:`--any-match --invert-match` matched every row. (:pr:`1372`)
+-  feat: :doc:`/scripts/csvcut` adds an :code:`--ignore-unknown-columns` option to skip identifiers in :code:`-c/--columns` that do not match a column in the input. (:pr:`1340`)
+-  feat: :doc:`/scripts/csvclean` adds a :code:`--remove-empty-columns` option to remove empty columns from standard output. (:pr:`1343`)
+-  feat: :doc:`/scripts/in2csv` guesses the ``ndjson`` format for files with :code:`.ndjson`, :code:`.jsonl` and :code:`.jl` extensions. (:pr:`1345`)
+-  fix: :code:`-C/--not-columns` now excludes the last column of an open-ended range (e.g. :code:`2-`). (:pr:`1340`)
+-  fix: :doc:`/scripts/in2csv` writes array-valued properties in GeoJSON as JSON (like object-valued properties), instead of as Python literals that JSON parsers can't read. (:pr:`1348`)
+-  fix: :doc:`/scripts/csvstack` adds the group value to the first row of standard input, when using :code:`--no-header-row` with :code:`--groups` or :code:`--filenames`. (:pr:`1370`)
 -  fix: :doc:`/scripts/in2csv` writes non-ASCII characters in array-valued and object-valued GeoJSON properties as-is, instead of as :code:`\u` escapes.
--  fix: Open-ended ranges (e.g. :code:`0-`) respect :code:`--zero`. Previously, with :code:`--zero`, ranges without a start began at the second column, and ranges without an end raised an error.
+-  fix: Open-ended ranges (e.g. :code:`0-`) respect :code:`--zero`. Previously, with :code:`--zero`, ranges without a start began at the second column, and ranges without an end raised an error. (:pr:`1354`)
 -  fix: :doc:`/scripts/csvstack` reads all rows from inputs that can't be reopened, like process substitution (e.g. :code:`<(cmd)`) and named pipes. Previously, these rows were dropped.
 -  fix: :doc:`/scripts/csvstack` applies :code:`--skip-lines` to standard input (:code:`-`) if it isn't the first input, when using :code:`--no-header-row`.
--  docs: The man pages build on Windows.
--  fix: :doc:`/scripts/csvformat` no longer raises an error on empty input with :code:`--skip-header` or :code:`--no-header-row` (including input that :code:`--skip-lines` empties).
--  fix: :doc:`/scripts/csvjson` with :code:`--lat` and :code:`--lon` no longer raises an error on rows with blank or invalid coordinates, or with a latitude or longitude of 0 (e.g. on the equator). Rows with blank or invalid coordinates have a :code:`null` geometry.
--  fix: :doc:`/scripts/csvstat`, when using :code:`--decimal-format` without decimal places (e.g. :code:`%.0f`), no longer strips trailing zeros (e.g. 100 was output as 1).
--  fix: :doc:`/scripts/csvstat`, in locales that use a decimal comma (e.g. :code:`de_DE`), no longer appends a decimal separator to whole numbers.
--  fix: :doc:`/scripts/csvgrep` :code:`-f/--file` strips only line separators from each line of the file, as documented, not trailing whitespace.
+-  feat: Suggest :code:`--snifflimit 0` if the input isn't seekable. (:pr:`1376`)
+-  docs: The man pages build on Windows. (:pr:`1359`)
+-  fix: :doc:`/scripts/csvformat` no longer raises an error on empty input with :code:`--skip-header` or :code:`--no-header-row` (including input that :code:`--skip-lines` empties). (:pr:`1360`)
+-  fix: :doc:`/scripts/csvjson` with :code:`--lat` and :code:`--lon` no longer raises an error on rows with blank or invalid coordinates, or with a latitude or longitude of 0 (e.g. on the equator). Rows with blank or invalid coordinates have a :code:`null` geometry. (:pr:`1355`)
+-  fix: :doc:`/scripts/csvstat`, when using :code:`--decimal-format` without decimal places (e.g. :code:`%.0f`), no longer strips trailing zeros (e.g. 100 was output as 1). (:pr:`1353`)
+-  fix: :doc:`/scripts/csvstat`, in locales that use a decimal comma (e.g. :code:`de_DE`), no longer appends a decimal separator to whole numbers. (:pr:`1353`)
+-  fix: :doc:`/scripts/in2csv`, if a GeoJSON feature's properties are :code:`null`, no longer raises an error. (:pr:`1384`)
+-  fix: :doc:`/scripts/csvjson`, when outputting GeoJSON, includes properties whose values are 0 or false. (:pr:`1386`)
+-  fix: :doc:`/scripts/csvclean`, with :code:`--join-short-rows`, no longer raises an error if the first short row is empty. (:pr:`1383`)
+-  fix: :doc:`/scripts/csvclean`, with :code:`--join-short-rows` and :code:`--length-mismatch`, no longer raises an error when joining short rows. (:pr:`1388`)
+-  fix: :doc:`/scripts/csvstat`, with :code:`--count`, outputs 0 for empty input, instead of -1. (:pr:`1389`)
+-  feat: :doc:`/scripts/sql2csv` adds a :code:`-b/--parameter` option to bind a named parameter in the query (e.g. :code:`:name`) to a string value. (:pr:`1385`)
+-  feat: Add a :doc:`/scripts/csvkit` command to display the installed version and available tools. (:pr:`1358`)
+-  fix: :doc:`/scripts/csvgrep` :code:`-f/--file` strips only line separators from each line of the file, as documented, not trailing whitespace. (:pr:`1367`)
 
 2.2.0 - December 15, 2025
 -------------------------

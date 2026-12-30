@@ -34,3 +34,6 @@ class TestCleanup(unittest.TestCase):
         expected5 = " ".join([start[1][1], start[2][0]])
         self.assertEqual(expected5, fixed[5])
         self.assertEqual(start[2][1], fixed[6])
+
+    def test_fix_rows_empty_first_row(self):
+        self.assertEqual([' 1', '2', '3'], join_rows([[], ['1', '2', '3']], ' '))
