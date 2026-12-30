@@ -125,3 +125,9 @@ The following individuals have contributed code to csvkit:
 * Wang Xizhang
 * umd0730
 * sakura168899-debug
+* Waseem Mushtaq
+* FFspiky
+* Rahul
+* Samarth Jaiswal
+* xudukongju
+* boyf59149-glitch
