@@ -547,6 +547,12 @@ def _resolve_column_identifier(identifier, column_names, column_offset, ignore_u
             raise ColumnIdentifierError(
                 "Invalid range %s. Ranges must be two integers separated by a - or : character." % identifier)
 
+        if a >= b:
+            if ignore_invalid_range:
+                return []
+            raise ColumnIdentifierError(
+                "Invalid range %s. The start of the range must not be after its end." % identifier)
+
         indices = []
         for index in range(a, b):
             try:
