@@ -142,6 +142,14 @@ class TestCSVStat(CSVKitTestCase, ColumnsTests, EmptyFileTests, NamesTests):
         self.assertNotIn('min', data[0])
         self.assertEqual(row[-2], 2.0)
 
+    def test_json_large_integers(self):
+        with stdin_as_string(io.BytesIO(b'id,label\n9007199254740992,A\n9007199254740993,B\n')):
+            stats = json.loads(self.get_output(['--json', '-c', 'id', '-']))[0]
+
+        self.assertEqual(stats['max'], 9007199254740993)
+        self.assertEqual(stats['sum'], 18014398509481985)
+        self.assertEqual([item['value'] for item in stats['freq']], [9007199254740992, 9007199254740993])
+
     def test_json_columns(self):
         output = self.get_output_as_io(['--json', '-c', '4', 'examples/realdata/ks_1033_data.csv'])
 

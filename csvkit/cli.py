@@ -9,6 +9,7 @@ import gzip
 import io
 import itertools
 import lzma
+import math
 import os
 import re
 import sys
@@ -479,7 +480,11 @@ def default_float_decimal(obj):
     if isinstance(obj, datetime.timedelta):
         return obj.total_seconds()
     if isinstance(obj, decimal.Decimal):
-        return float(obj)
+        value = float(obj)
+        # Preserve integers that would lose precision without expanding unbounded exponents.
+        if math.isfinite(value) and abs(value) >= 2**53 and obj == obj.to_integral_value():
+            return int(obj)
+        return value
     return default_str_decimal(obj)
 
 
