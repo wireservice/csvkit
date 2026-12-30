@@ -31,6 +31,7 @@ Processing
     scripts/csvcut
     scripts/csvgrep
     scripts/csvjoin
+    scripts/csvslice
     scripts/csvsort
     scripts/csvstack
 

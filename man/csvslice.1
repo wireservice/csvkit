@@ -1,0 +1,106 @@
+.\" Man page generated from reStructuredText
+.\" by the Docutils 0.22.4 manpage writer.
+.
+.
+.nr rst2man-indent-level 0
+.
+.de1 rstReportMargin
+\\$1 \\n[an-margin]
+level \\n[rst2man-indent-level]
+level margin: \\n[rst2man-indent\\n[rst2man-indent-level]]
+-
+\\n[rst2man-indent0]
+\\n[rst2man-indent1]
+\\n[rst2man-indent2]
+..
+.de1 INDENT
+.\" .rstReportMargin pre:
+. RS \\$1
+. nr rst2man-indent\\n[rst2man-indent-level] \\n[an-margin]
+. nr rst2man-indent-level +1
+.\" .rstReportMargin post:
+..
+.de UNINDENT
+. RE
+.\" indent \\n[an-margin]
+.\" old: \\n[rst2man-indent\\n[rst2man-indent-level]]
+.nr rst2man-indent-level -1
+.\" new: \\n[rst2man-indent\\n[rst2man-indent-level]]
+.in \\n[rst2man-indent\\n[rst2man-indent-level]]u
+..
+.TH "CSVSLICE" "1" "Nov 29, 2026" "2.2.0" "csvkit"
+.SH NAME
+csvslice \- csvslice Documentation
+.SH DESCRIPTION
+.sp
+Select a range of rows from a CSV file, preserving the header row:
+.INDENT 0.0
+.INDENT 3.5
+.sp
+.EX
+csvslice [\-s START_ROW] [\-n NUM_ROWS] [FILE]
+.EE
+.UNINDENT
+.UNINDENT
+.SH ARGUMENTS
+.INDENT 0.0
+.TP
+.B \fB\-s START_ROW, \-\-start\-row START_ROW\fP
+The first data row to output, starting at 0. Defaults to the first row.
+.TP
+.B \fB\-n NUM_ROWS, \-\-num\-rows NUM_ROWS\fP
+The maximum number of data rows to output. Defaults to all remaining rows.
+A value of 0 outputs only the header.
+.UNINDENT
+.sp
+See also: Arguments common to all tools \%<>\&.
+.sp
+The header is not counted as a data row. Row numbers refer to CSV records,
+so a quoted field containing line breaks is part of a single row. Values are
+preserved without type inference. With \fB\-\-no\-header\-row\fP, default column names
+are generated and the first input row is treated as data.
+.sp
+\fB\-\-skip\-lines\fP skips physical lines before the input header, as in other tools.
+\fB\-\-zero\fP applies to column numbers and does not change \fB\-\-start\-row\fP\&.
+\fB\-\-linenumbers\fP numbers the output data rows starting at 1.
+.sp
+The input is streamed: only rows up to the end of the requested slice are read.
+The output is written to standard output, so it can be piped to another command
+or redirected to a file. Empty input produces no output. A slice starting after
+the last data row produces only the header.
+.SH EXAMPLES
+.sp
+Output the first ten data rows, with their header:
+.INDENT 0.0
+.INDENT 3.5
+.sp
+.EX
+csvslice \-n 10 examples/realdata/FY09_EDU_Recipients_by_State.csv
+.EE
+.UNINDENT
+.UNINDENT
+.sp
+Output ten data rows, starting at zero\-based row 10:
+.INDENT 0.0
+.INDENT 3.5
+.sp
+.EX
+csvslice \-s 10 \-n 10 examples/realdata/FY09_EDU_Recipients_by_State.csv
+.EE
+.UNINDENT
+.UNINDENT
+.sp
+Skip the first ten data rows and output the rest:
+.INDENT 0.0
+.INDENT 3.5
+.sp
+.EX
+csvslice \-s 10 examples/realdata/FY09_EDU_Recipients_by_State.csv
+.EE
+.UNINDENT
+.UNINDENT
+.SH Author
+Christopher Groskopf and contributors
+.SH Copyright
+2016, Christopher Groskopf and James McKinney
+.\" End of generated man page.
