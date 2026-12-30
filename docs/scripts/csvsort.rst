@@ -29,8 +29,9 @@ Sort CSV files. Like the Unix "sort" command, but for tabular data:
                            and exit.
      -c COLUMNS, --columns COLUMNS
                            A comma-separated list of column indices, names or
-                           ranges to sort by, e.g. "1,id,3-5". Defaults to all
-                           columns.
+                           ranges to sort by, e.g. "1,id,3-5". Prefix a column
+                           with "~" to sort it in descending order, e.g.
+                           "1,id,~3". Defaults to all columns.
      -r, --reverse         Sort in descending order.
      -i, --ignore-case     Perform case-independent sorting.
      -y SNIFF_LIMIT, --snifflimit SNIFF_LIMIT
@@ -61,3 +62,9 @@ View the five states with the most individuals claiming veteran's education bene
 .. code-block:: bash
 
    csvcut -c 1,9 examples/realdata/FY09_EDU_Recipients_by_State.csv | csvsort -r -c 2 | head -n 5
+
+Sort by one column ascending and another descending, by prefixing the descending column with ``~``:
+
+.. code-block:: bash
+
+   csvsort -c 1,~9 examples/realdata/FY09_EDU_Recipients_by_State.csv
