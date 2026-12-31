@@ -242,6 +242,17 @@ class TestIn2CSV(CSVKitTestCase, EmptyFileTests):
 
         input_file.close()
 
+    def test_geojson_null_properties(self):
+        input_file = io.BytesIO(b'{"type": "FeatureCollection", "features": [{"geometry": null, "properties": null}]}')
+
+        with stdin_as_string(input_file):
+            self.assertLines(['-f', 'geojson'], [
+                'id,geojson,type,longitude,latitude',
+                ',null,,,',
+            ])
+
+        input_file.close()
+
     def test_geojson_non_ascii_property(self):
         input_file = io.BytesIO(
             '{"type": "FeatureCollection", "features": [{"geometry": null, "properties": '

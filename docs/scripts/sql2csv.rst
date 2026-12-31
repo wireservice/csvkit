@@ -10,7 +10,7 @@ Executes arbitrary commands against a SQL database and outputs the results as a 
 .. code-block:: none
 
    usage: sql2csv [-h] [-v] [-l] [-V] [--db CONNECTION_STRING] [--query QUERY]
-                  [-e ENCODING] [-H]
+                  [-b NAME VALUE] [-e ENCODING] [-H]
                   [FILE]
 
    Execute a SQL query on a database and output the result to a CSV file.
@@ -34,6 +34,10 @@ Executes arbitrary commands against a SQL database and outputs the results as a 
                            option can be specified multiple times. For example:
                            stream_results True
      --query QUERY         The SQL query to execute. Overrides FILE and STDIN.
+     -b NAME VALUE, --parameter NAME VALUE
+                           A named SQL bind parameter, as a space-separated name
+                           and string value. This option can be specified
+                           multiple times. For example: last_name Jones
      -e ENCODING, --encoding ENCODING
                            Specify the encoding of the input query file.
      -H, --no-header-row   Do not output column names.
@@ -47,6 +51,12 @@ Load sample data into a table using :doc:`csvsql` and then query it using `sql2c
 
    csvsql --db "sqlite:///dummy.db" --tables "test" --insert examples/dummy.csv
    sql2csv --db "sqlite:///dummy.db" --query "select * from test"
+
+Query it with a bind parameter:
+
+.. code-block:: bash
+
+   sql2csv --db "sqlite:///dummy.db" --query "select * from test where b = :b" --parameter b 2
 
 Load data about financial aid recipients into PostgreSQL. Then find the three states that received the most, while also filtering out empty rows:
 
