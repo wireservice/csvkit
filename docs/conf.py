@@ -20,7 +20,8 @@ release = version
 
 extensions = [
     'sphinx.ext.autodoc',
-    'sphinx.ext.intersphinx'
+    'sphinx.ext.intersphinx',
+    'sphinx.ext.extlinks'
 ]
 
 templates_path = ['_templates']
@@ -53,3 +54,7 @@ for filename in os.listdir('scripts'):
         ['Christopher Groskopf and contributors'],
         1,
     ))
+
+extlinks = {
+    'pr': ('https://github.com/wireservice/csvkit/pull/%s', '#%s'),
+}
