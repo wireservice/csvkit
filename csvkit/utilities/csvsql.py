@@ -89,7 +89,7 @@ class CSVSQL(CSVKitUtility):
                  'when parsing the input.')
         self.argparser.add_argument(
             '--chunk-size', dest='chunk_size', type=int,
-            help='Chunk size for batch insert into the table. Requires --insert.')
+            help='Rows per batch insert. Must be positive. Requires --insert.')
         self.argparser.add_argument(
             '--min-col-len', dest='min_col_len', type=int, default=1,
             help='The minimum length of text columns.')
@@ -133,6 +133,8 @@ class CSVSQL(CSVKitUtility):
             self.argparser.error('The --before-insert option is only valid if --insert is also specified.')
         if self.args.after_insert and not self.args.insert:
             self.argparser.error('The --after-insert option is only valid if --insert is also specified.')
+        if self.args.chunk_size is not None and self.args.chunk_size <= 0:
+            self.argparser.error('The --chunk-size option requires a positive integer.')
         if self.args.chunk_size and not self.args.insert:
             self.argparser.error('The --chunk-size option is only valid if --insert is also specified.')
 

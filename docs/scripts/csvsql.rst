@@ -85,7 +85,7 @@ Generate SQL statements for a CSV file or execute those statements directly on a
                            --datetime-format, --no-leading-zeroes) when parsing
                            the input.
      --chunk-size CHUNK_SIZE
-                           Chunk size for batch insert into the table. Requires
+                           Rows per batch insert. Must be positive. Requires
                            --insert.
      --min-col-len MIN_COL_LEN
                            The minimum length of text columns.
