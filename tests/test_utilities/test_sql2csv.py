@@ -145,6 +145,13 @@ class TestSQL2CSV(CSVKitTestCase, EmptyFileTests):
         self.assertTrue('line_number,a,b,c' in csv)
         self.assertTrue('1,1,2,3' in csv)
 
+    def test_linenumbers_without_header(self):
+        self.assertRows(['-H', '-l', '--query', 'SELECT 2 AS id UNION ALL SELECT 3'], [
+            ['1', '2'],
+            ['2', '3'],
+        ])
+        self.assertRows(['-H', '-l', '--query', 'SELECT 2 AS id WHERE 0'], [])
+
     def test_wildcard_on_sqlite(self):
         self.csvsql('examples/iris.csv')
         csv = self.get_output(['--db', 'sqlite:///' + self.db_file, '--query',
