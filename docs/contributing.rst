@@ -6,6 +6,8 @@ csvkit actively encourages contributions from people of all genders, races, ethn
 
 We seek contributions from developers and non-developers of all skill levels. We will typically accept bug fixes and documentation updates with minimal fuss. If you want to work on a larger feature—great! The maintainers will be happy to provide feedback and code review on your implementation.
 
+Before opening a pull request, read the `pull request rules <https://github.com/wireservice/.github/blob/main/CONTRIBUTING.md>`__.
+
 Before making any changes or additions to csvkit, please be sure to read the rest of this document, especially the "Principles of development" section.
 
 Getting started
