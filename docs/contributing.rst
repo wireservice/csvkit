@@ -4,9 +4,9 @@ Contributing to csvkit
 
 csvkit actively encourages contributions from people of all genders, races, ethnicities, ages, creeds, nationalities, persuasions, alignments, sizes, shapes, and journalistic affiliations. You are welcome here.
 
-We seek contributions from developers and non-developers of all skill levels. We will typically accept bug fixes and documentation updates with minimal fuss. If you want to work on a larger feature—great! The maintainers will be happy to provide feedback and code review on your implementation.
+We seek contributions from developers and non-developers of all skill levels. We will typically accept bug fixes and documentation updates with minimal fuss.
 
-Before opening a pull request, read the `pull request rules <https://github.com/wireservice/.github/blob/main/CONTRIBUTING.md>`__.
+Before starting a discussion or opening a pull request, read the `contribution rules <https://github.com/wireservice/.github/blob/main/CONTRIBUTING.md>`__.
 
 Before making any changes or additions to csvkit, please be sure to read the rest of this document, especially the "Principles of development" section.
 
@@ -43,16 +43,18 @@ As there is no single, standard CSV format, csvkit encourages popular formatting
 How to contribute
 =================
 
-#. Fork the project on `GitHub <https://github.com/wireservice/csvkit>`_.
-#. Look through the `open issues <https://github.com/wireservice/csvkit/issues>`_ for a task that you can realistically expect to complete in a few days. Don't worry about the issue's priority; instead, choose something you'll enjoy. You're more likely to finish something if you enjoy hacking on it.
-#. Comment on the issue to let people know you're going to work on it so that no one duplicates your effort. It's good practice to provide a general idea of how you plan to resolve the issue so that others can make suggestions.
-#. Write tests for any changes to the code's behavior. Follow the format of the tests in the ``tests/`` directory to see how this works. You can run tests with the command ``pytest``.
-#. Write the code. Try to be consistent with the style and organization of the existing code. A good contribution won't be refused for stylistic reasons, but large parts of it may be rewritten and nobody wants that.
-#. As you're working, periodically merge in changes from the upstream master branch to avoid having to resolve large merge conflicts. Check that you haven't broken anything by running the tests.
-#. Write documentation for any user-facing features.
-#. Once it works, is tested, and is documented, submit a pull request on GitHub.
-#. Wait for it to be merged or for a comment about what needs to be changed.
-#. Rejoice.
+Only collaborators can open issues and pull requests. To contribute:
+
+#. Search the `discussions <https://github.com/wireservice/csvkit/discussions>`_ and `issues <https://github.com/wireservice/csvkit/issues>`_, in case someone has already reported the bug or proposed the change.
+#. If not, `start a discussion <https://github.com/wireservice/csvkit/discussions/new/choose>`_. For a bug, include the command, a small input file and the output.
+#. If a maintainer accepts the change, they'll open an issue and make the change. You'll be credited in the AUTHORS file.
+
+If you're a collaborator:
+
+#. Write tests for any changes to the code's behavior. Follow the format of the tests in the ``tests/`` directory. You can run tests with the command ``pytest``.
+#. Write the code. Try to be consistent with the style and organization of the existing code.
+#. Write documentation for any user-facing features, and add an entry to the changelog.
+#. Open a pull request.
 
 A note on new tools
 ===================
@@ -93,4 +95,4 @@ Legalese
 
 To the extent that contributors care, they should keep the following legal mumbo-jumbo in mind:
 
-The source of csvkit and therefore of any contributions are licensed under the permissive `MIT license <https://www.opensource.org/licenses/mit-license.php>`_. By submitting a patch or pull request you are agreeing to release your contribution under this license. You will be acknowledged in the AUTHORS file. As the owner of your specific contributions you retain the right to privately relicense your specific contributions (and no others), however, the released version of the code can never be retracted or relicensed.
+The source of csvkit and therefore of any contributions are licensed under the permissive `MIT license <https://www.opensource.org/licenses/mit-license.php>`_. By contributing, you are agreeing to release your contribution under this license. You will be acknowledged in the AUTHORS file. As the owner of your specific contributions you retain the right to privately relicense your specific contributions (and no others), however, the released version of the code can never be retracted or relicensed.
