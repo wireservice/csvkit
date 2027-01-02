@@ -107,7 +107,7 @@ class CSVClean(CSVKitUtility):
             output_writer.writerow(row)
 
         if checker.errors:
-            error_writer = agate.csv.writer(self.error_file, **self.writer_kwargs)
+            error_writer = agate.csv.writer(self.error_file, **(self.writer_kwargs | {'line_numbers': False}))
 
             fieldnames = ['line_number', 'msg'] + checker.column_names
             if self.args.label:

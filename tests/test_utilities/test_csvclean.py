@@ -84,6 +84,17 @@ class TestCSVClean(CSVKitTestCase, EmptyFileTests):
             ['2', 'Expected 3 columns, found 2 columns', '', "I'm too short!"],
         ])
 
+    def test_linenumbers_only_adds_a_column_to_standard_output(self):
+        with stdin_as_string(io.BytesIO(b'a,b\n1,2\n3\n')):
+            self.assertCleaned(['--length-mismatch', '--linenumbers'], [
+                ['line_number', 'a', 'b'],
+                ['1', '1', '2'],
+                ['2', '3'],
+            ], [
+                ['line_number', 'msg', 'a', 'b'],
+                ['2', 'Expected 2 columns, found 1 columns', '3'],
+            ])
+
     def test_no_header_row(self):
         self.assertCleaned(['--length-mismatch', 'examples/no_header_row.csv'], [
             ['1', '2', '3'],
