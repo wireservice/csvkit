@@ -2,6 +2,7 @@
 
 import json
 import locale
+import re
 import warnings
 from collections import Counter, OrderedDict
 from decimal import Decimal
@@ -363,12 +364,42 @@ class CSVStat(CSVKitUtility):
             yield output_row
 
 
+FIXED_POINT_FORMAT = re.compile(r'((?:[^%]|%%)*)%([-+ #0]*)([0-9]*)(?:\.([0-9]*))?[hlL]?[fF]((?:[^%]|%%)*)')
+
+
+def _format_fixed_point(value, flags, width, precision):
+    # %-formatting converts even a Decimal to float for %f.
+    width = int(width or 0)
+    precision = 6 if precision is None else int(precision or 0)
+    sign = ' ' if ' ' in flags else ''
+    if '+' in flags:
+        sign = '+'
+    number = format(value, f'{sign}.{precision}f')
+    if '#' in flags and precision == 0:
+        number += '.'
+    if '-' in flags:
+        return number.ljust(width)
+    if '0' in flags:
+        sign = number[0] if number[0] in '+- ' else ''
+        return sign + number[len(sign):].zfill(width - len(sign))
+    return number.rjust(width)
+
+
 def format_decimal(d, f='%.3f', no_grouping_separator=False):
-    formatted = locale.format_string(f, d, grouping=not no_grouping_separator)
+    grouping = not no_grouping_separator
+    fixed = FIXED_POINT_FORMAT.fullmatch(f)
+    if fixed and isinstance(d, Decimal):
+        prefix, flags, width, precision, suffix = fixed.groups()
+        formatted = locale.localize(_format_fixed_point(d, flags, width, precision), grouping=grouping)
+    else:
+        prefix = suffix = ''
+        formatted = locale.format_string(f, d, grouping=grouping)
     decimal_point = locale.localeconv()['decimal_point']
-    if decimal_point and decimal_point in formatted:
-        formatted = formatted.rstrip('0').rstrip(decimal_point)
-    return formatted
+    if not suffix and decimal_point and decimal_point in formatted:
+        fraction = formatted.rsplit(decimal_point, 1)[1]
+        if not fraction or fraction.isdecimal():
+            formatted = formatted.rstrip('0').removesuffix(decimal_point)
+    return (prefix + '%s' + suffix) % formatted
 
 
 # These are accessed via: globals().get(f'get_{op_name}')
