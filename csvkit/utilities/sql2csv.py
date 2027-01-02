@@ -95,6 +95,9 @@ class SQL2CSV(CSVKitUtility):
         if rows.returns_rows:
             if not self.args.no_header_row:
                 output.writerow(rows._metadata.keys)
+            elif self.args.line_numbers:
+                # agate reserves row zero for the header.
+                output.row_count = 1
 
             for row in rows:
                 output.writerow(row)
