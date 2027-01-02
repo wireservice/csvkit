@@ -119,6 +119,26 @@ class TestCSVGrep(CSVKitTestCase, ColumnsTests, EmptyFileTests, NamesTests):
             ['14', 'ILLINOIS', 'IL', '17', '15,659', '2,491', '2,025', '1,770', '19', '21,964', ''],
         ])
 
+    def test_headerless_line_numbers(self):
+        for column in ('a', '1'):
+            with self.subTest(column=column):
+                self.assertRows(['-H', '-l', '-c', column, '-m', '4', 'examples/no_header_row3.csv'], [
+                    ['line_numbers', 'a', 'b', 'c'],
+                    ['2', '4', '5', '6'],
+                ])
+
+    def test_headerless_line_numbers_zero_based(self):
+        self.assertRows(['-H', '-l', '--zero', '-c', '0', '-m', '1', 'examples/no_header_row3.csv'], [
+            ['line_numbers', 'a', 'b', 'c'],
+            ['1', '1', '2', '3'],
+        ])
+
+    def test_headerless_without_line_numbers(self):
+        self.assertRows(['-H', '-c', 'a', '-m', '4', 'examples/no_header_row3.csv'], [
+            ['a', 'b', 'c'],
+            ['4', '5', '6'],
+        ])
+
     def test_kwargs_with_line_numbers(self):
         self.assertRows(['-t', '-c', '1', '-m', '1', '--linenumbers', 'examples/dummy.tsv'], [
             ['line_numbers', 'a', 'b', 'c'],
