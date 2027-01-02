@@ -104,7 +104,7 @@ def standardize_patterns(column_names, patterns):
         return p2
     except AttributeError:
         # Sequence of patterns
-        return {i: pattern_as_function(x) for i, x in enumerate(patterns)}
+        return {i: pattern_as_function(x) for i, x in enumerate(patterns) if x is not None}
 
 
 def pattern_as_function(obj):

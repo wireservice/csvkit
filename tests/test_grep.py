@@ -7,6 +7,11 @@ from csvkit.grep import FilteringCSVReader
 
 class TestGrep(unittest.TestCase):
 
+    def test_sequence_skips_unspecified_columns(self):
+        rows = [['id', 'group'], ['1', 'A'], ['2', 'B']]
+        reader = FilteringCSVReader(iter(rows), patterns=[None, 'B'])
+        self.assertEqual(list(reader), [rows[0], rows[2]])
+
     def setUp(self):
         self.tab1 = [
             ['id', 'name', 'i_work_here'],
