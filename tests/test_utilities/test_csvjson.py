@@ -192,6 +192,24 @@ class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
         self.assertEqual(geojson['features'][2]['geometry']['coordinates'],
                          [[[100.0, 0.0], [101.0, 0.0], [101.0, 1.0], [100.0, 1.0], [100.0, 0.0]]])
 
+    def test_geojson_missing_geometry(self):
+        data = (b'name,geojson,lat,lon\n'
+                b'Unmapped,null,,\n'
+                b'Unknown,,,\n'
+                b'Mapped,"{""type"":""Point"",""coordinates"":[4,3]}",3,4\n')
+        args = ['--lat', 'lat', '--lon', 'lon', '--geometry', 'geojson', '--snifflimit', '0']
+
+        with stdin_as_string(io.BytesIO(data)):
+            collection = json.loads(self.get_output(args))
+        self.assertEqual(collection['bbox'], [4, 3, 4, 3])
+        self.assertIsNone(collection['features'][0]['geometry'])
+        self.assertIsNone(collection['features'][1]['geometry'])
+        self.assertEqual(collection['features'][2]['geometry']['coordinates'], [4, 3])
+
+        with stdin_as_string(io.BytesIO(data)):
+            output = self.get_output(args + ['--stream', '--no-inference'])
+        self.assertEqual([json.loads(line) for line in output.splitlines()], collection['features'])
+
     def test_geojson_with_crs(self):
         geojson = json.loads(self.get_output(['--lat', 'latitude', '--lon',
                              'longitude', '--crs', 'EPSG:4269', 'examples/test_geo.csv']))

@@ -16,6 +16,7 @@ Unreleased
 -  docs: The man pages build on Windows. (:pr:`1359`)
 -  fix: :doc:`/scripts/csvformat` no longer raises an error on empty input with :code:`--skip-header` or :code:`--no-header-row` (including input that :code:`--skip-lines` empties). (:pr:`1360`)
 -  fix: :doc:`/scripts/csvjson` with :code:`--lat` and :code:`--lon` no longer raises an error on rows with blank or invalid coordinates, or with a latitude or longitude of 0 (e.g. on the equator). Rows with blank or invalid coordinates have a :code:`null` geometry. (:pr:`1355`)
+-  fix: :doc:`/scripts/csvjson` writes a :code:`null` geometry for blank or null values in the :code:`--geometry` column. (:pr:`1437`)
 -  fix: :doc:`/scripts/csvstat`, when using :code:`--decimal-format` without decimal places (e.g. :code:`%.0f`), no longer strips trailing zeros (e.g. 100 was output as 1). (:pr:`1353`)
 -  fix: :doc:`/scripts/csvstat`, in locales that use a decimal comma (e.g. :code:`de_DE`), no longer appends a decimal separator to whole numbers. (:pr:`1353`)
 -  fix: :doc:`/scripts/in2csv`, if a GeoJSON feature's properties are :code:`null`, no longer raises an error. (:pr:`1384`)

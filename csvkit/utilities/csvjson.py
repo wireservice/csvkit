@@ -238,7 +238,10 @@ class CSVJSON(CSVKitUtility):
             lon = None
 
             if self.geometry_column is not None:
-                return json.loads(row[self.geometry_column])
+                geometry = row[self.geometry_column]
+                if geometry is None or geometry == '':
+                    return None
+                return json.loads(geometry)
 
             if self.lat_column is not None and self.lon_column is not None:
                 try:
