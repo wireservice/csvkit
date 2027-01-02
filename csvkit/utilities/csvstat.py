@@ -198,7 +198,7 @@ class CSVStat(CSVKitUtility):
 
         kwargs = {}
 
-        if self.args.freq_count:
+        if self.args.freq_count is not None:
             kwargs['freq_count'] = self.args.freq_count
 
         # Output a single stat
