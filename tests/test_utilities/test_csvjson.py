@@ -221,6 +221,14 @@ class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
             '{"text": "Unicode! Σ", "float": "", "datetime": "", "boolean": "", "time": "", "date": "", "integer": ""}',  # noqa: E501
         ])
 
+    def test_ndjson_streaming_empty_input(self):
+        for extra_args in ([], ['--no-header-row']):
+            args = ['--stream', '--no-inference', '--snifflimit', '0', *extra_args]
+            with self.subTest(extra_args=extra_args, source='file'):
+                self.assertEqual(self.get_output([*args, 'examples/empty.csv']), '')
+            with self.subTest(extra_args=extra_args, source='stdin'), stdin_as_string(io.BytesIO(b'')):
+                self.assertEqual(self.get_output(args), '')
+
     def test_ndgeojson(self):
         self.maxDiff = 5000
         self.assertLines(['--lat', 'latitude', '--lon', 'longitude', '--stream', 'examples/test_geo.csv'], [
