@@ -41,6 +41,19 @@ class TestCSVSQL(CSVKitTestCase, EmptyFileTests):
             with self.subTest(args=args):
                 self.assertError(launch_new_instance, args, message)
 
+    def test_nonpositive_chunk_size(self):
+        for size in ('-1', '0'):
+            with self.subTest(size=size):
+                self.assertError(
+                    launch_new_instance,
+                    ['--db', 'sqlite://', '--insert', '--chunk-size', size],
+                    'The --chunk-size option requires a positive integer.',
+                )
+
+    def test_chunk_size_one(self):
+        self.assertRows(['--chunk-size', '1', '--query', 'SELECT count(*) AS n FROM dummy3',
+                         'examples/dummy3.csv'], [['n'], ['2']])
+
     def test_insert_options(self):
         for args in (
             ['--no-create'],
