@@ -34,6 +34,19 @@ class TestFixed(CSVKitTestCase):
 
         input_file.close()
 
+    def test_fixed_linenumbers(self):
+        input_file = io.BytesIO(b'     1   2 3\n     4   5 6')
+
+        with stdin_as_string(input_file):
+            self.assertLines(['--linenumbers', '-f', 'fixed', '--schema',
+                              'examples/testfixed_schema_no_inference.csv'], [
+                'line_number,a,b,c',
+                '1,1,2,3',
+                '2,4,5,6',
+            ])
+
+        input_file.close()
+
     def test_fixed_streaming(self):
         with open('examples/testfixed') as f, open('examples/testfixed_schema.csv') as schema:
             output_file = io.StringIO()

@@ -151,9 +151,10 @@ class In2CSV(CSVKitUtility):
             writer = agate.csv.writer(self.output_file, **self.writer_kwargs)
             writer.writerows(reader)
         elif filetype == 'fixed':
-            self.output_file.write(fixed2csv(self.input_file, schema, output=self.output_file, **kwargs))
+            self.output_file.write(fixed2csv(self.input_file, schema, output=self.output_file,
+                                             line_numbers=self.args.line_numbers, **kwargs))
         elif filetype == 'geojson':
-            self.output_file.write(geojson2csv(self.input_file, **kwargs))
+            self.output_file.write(geojson2csv(self.input_file, line_numbers=self.args.line_numbers, **kwargs))
         elif filetype in ('csv', 'dbf', 'json', 'ndjson', 'xls', 'xlsx'):
             if filetype == 'csv':
                 table = agate.Table.from_csv(self.input_file, **kwargs)

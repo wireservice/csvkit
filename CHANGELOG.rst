@@ -18,6 +18,7 @@ Unreleased
 -  fix: :doc:`/scripts/csvjson` with :code:`--lat` and :code:`--lon` no longer raises an error on rows with blank or invalid coordinates, or with a latitude or longitude of 0 (e.g. on the equator). Rows with blank or invalid coordinates have a :code:`null` geometry. (:pr:`1355`)
 -  fix: :doc:`/scripts/csvstat`, when using :code:`--decimal-format` without decimal places (e.g. :code:`%.0f`), no longer strips trailing zeros (e.g. 100 was output as 1). (:pr:`1353`)
 -  fix: :doc:`/scripts/csvstat`, in locales that use a decimal comma (e.g. :code:`de_DE`), no longer appends a decimal separator to whole numbers. (:pr:`1353`)
+-  fix: :doc:`/scripts/in2csv` respects :code:`--linenumbers` when converting fixed-width and GeoJSON files. (:pr:`1409`)
 -  fix: :doc:`/scripts/in2csv`, if a GeoJSON feature's properties are :code:`null`, no longer raises an error. (:pr:`1384`)
 -  fix: :doc:`/scripts/csvjson`, when outputting GeoJSON, includes properties whose values are 0 or false. (:pr:`1386`)
 -  fix: :doc:`/scripts/csvclean`, with :code:`--join-short-rows`, no longer raises an error if the first short row is empty. (:pr:`1383`)

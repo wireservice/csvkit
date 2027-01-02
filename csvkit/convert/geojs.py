@@ -7,7 +7,7 @@ from io import StringIO
 import agate
 
 
-def geojson2csv(f, key=None, **kwargs):
+def geojson2csv(f, key=None, line_numbers=False, **kwargs):
     """
     Convert a GeoJSON document into CSV format.
     """
@@ -55,7 +55,7 @@ def geojson2csv(f, key=None, **kwargs):
     header.extend(('geojson', 'type', 'longitude', 'latitude'))
 
     o = StringIO()
-    writer = agate.csv.writer(o)
+    writer = agate.csv.writer(o, line_numbers=line_numbers)
 
     writer.writerow(header)
 
