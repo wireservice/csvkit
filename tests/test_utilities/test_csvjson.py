@@ -36,6 +36,18 @@ class TestCSVJSON(CSVKitTestCase, EmptyFileTests):
         js = json.loads(self.get_output(['examples/dummy.csv']))
         self.assertDictEqual(js[0], {'a': True, 'c': 3.0, 'b': 2.0})
 
+    def test_streaming_duplicate_headers(self):
+        data = b'lat,lon,price,price,,\n1,2,10,21,retail,sale\n'
+        args = ['--stream', '--no-inference', '--snifflimit', '0']
+
+        with stdin_as_string(io.BytesIO(data)):
+            row = json.loads(self.get_output(args))
+        self.assertDictEqual(row, {'lat': '1', 'lon': '2', 'price': '10', 'price_2': '21', 'e': 'retail', 'f': 'sale'})
+
+        with stdin_as_string(io.BytesIO(data)):
+            feature = json.loads(self.get_output(args + ['--lat', 'lat', '--lon', 'lon']))
+        self.assertDictEqual(feature['properties'], {'price': '10', 'price_2': '21', 'e': 'retail', 'f': 'sale'})
+
     def test_sniff_limit(self):
         js = json.loads(self.get_output(['examples/sniff_limit.csv']))
         self.assertDictEqual(js[0], {'a': True, 'c': 3.0, 'b': 2.0})

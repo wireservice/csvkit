@@ -141,7 +141,7 @@ class CSVJSON(CSVKitUtility):
 
     def streaming_output_ndjson(self):
         rows = agate.csv.reader(self.input_file, **self.reader_kwargs)
-        column_names = next(rows)
+        column_names = agate.utils.deduplicate(next(rows), column_names=True)
 
         for row in rows:
             data = OrderedDict()
@@ -154,7 +154,7 @@ class CSVJSON(CSVKitUtility):
 
     def streaming_output_ndgeojson(self):
         rows = agate.csv.reader(self.input_file, **self.reader_kwargs)
-        column_names = next(rows)
+        column_names = agate.utils.deduplicate(next(rows), column_names=True)
         geojson_generator = self.GeoJsonGenerator(self.args, column_names)
 
         for row in rows:

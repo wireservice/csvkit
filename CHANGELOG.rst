@@ -26,6 +26,7 @@ Unreleased
 -  feat: :doc:`/scripts/sql2csv` adds a :code:`-b/--parameter` option to bind a named parameter in the query (e.g. :code:`:name`) to a string value. (:pr:`1385`)
 -  feat: Add a :doc:`/scripts/csvkit` command to display the installed version and available tools. (:pr:`1358`)
 -  fix: :doc:`/scripts/csvgrep` :code:`-f/--file` strips only line separators from each line of the file, as documented, not trailing whitespace. (:pr:`1367`)
+-  fix: :doc:`/scripts/csvjson` assigns unique names to duplicate and blank headers when streaming, so that later columns don't overwrite earlier ones. (:pr:`1438`)
 
 2.2.0 - December 15, 2025
 -------------------------
