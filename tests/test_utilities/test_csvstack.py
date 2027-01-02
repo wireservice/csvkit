@@ -1,7 +1,10 @@
+import io
 import os
 import sys
 import unittest
 from contextlib import contextmanager
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from csvkit.utilities.csvstack import CSVStack, launch_new_instance
@@ -46,6 +49,39 @@ class TestCSVStack(CSVKitTestCase, EmptyFileTests):
             ['1', '2', '3', ''],
             ['1', '2', '3', '4'],
         ])
+
+    def test_files_from(self):
+        with TemporaryDirectory() as directory:
+            paths = Path(directory) / 'paths.txt'
+            source = Path(directory) / 'city name.csv'
+            source.write_text('a,b,c\n4,5,6\n', encoding='utf-8')
+            paths.write_bytes(f'{source}\r\n\r\nexamples/dummy.csv\r\n{source}'.encode('utf-8-sig'))
+            self.assertRows(['--files-from', str(paths), '--filenames'], [
+                ['group', 'a', 'b', 'c'],
+                ['city name.csv', '4', '5', '6'],
+                ['dummy.csv', '1', '2', '3'],
+                ['city name.csv', '4', '5', '6'],
+            ])
+
+    def test_files_from_stdin(self):
+        with stdin_as_string(io.BytesIO(b'examples/dummy.csv\nexamples/dummy2.csv\n')):
+            self.assertRows(['--files-from', '-', '-g', 'one,two'], [
+                ['group', 'a', 'b', 'c'],
+                ['one', '1', '2', '3'],
+                ['two', '1', '2', '3'],
+            ])
+
+    def test_files_from_errors(self):
+        self.assertError(launch_new_instance, ['--files-from', '-'],
+                         '--files-from cannot be combined with positional files.')
+        with TemporaryDirectory() as directory:
+            paths = Path(directory) / 'paths.txt'
+            for data, message in (
+                ('\n', '--files-from did not provide any paths.'),
+                ('-\n', '--files-from requires file paths, not standard input.'),
+            ):
+                paths.write_text(data, encoding='utf-8')
+                self.assertError(launch_new_instance, ['--files-from', str(paths)], message, args=[])
 
     def test_skip_lines(self):
         self.assertRows(['--skip-lines', '3', 'examples/test_skip_lines.csv', 'examples/test_skip_lines.csv'], [

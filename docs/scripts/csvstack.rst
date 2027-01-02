@@ -12,7 +12,7 @@ Stack up the rows from multiple CSV files, optionally adding a grouping value to
    usage: csvstack [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3}] [-b]
                    [-p ESCAPECHAR] [-z FIELD_SIZE_LIMIT] [-e ENCODING] [-S] [-H]
                    [-K SKIP_LINES] [-v] [-l] [--zero] [-V] [-g GROUPS]
-                   [-n GROUP_NAME] [--filenames]
+                   [-n GROUP_NAME] [--filenames] [--files-from FILE]
                    [FILE [FILE ...]]
 
    Stack up the rows from multiple CSV files, optionally adding a grouping value.
@@ -34,6 +34,9 @@ Stack up the rows from multiple CSV files, optionally adding a grouping value to
      --filenames           Use the filename of each input file as its grouping
                            value. When specified, -g will be ignored.
 
+     --files-from FILE     Read one input path per line from a UTF-8 file or -
+                           for standard input.
+
 See also: :doc:`../common_arguments`.
 
 .. warning::
@@ -54,3 +57,16 @@ Add a single column to the left of a CSV:
 .. code-block:: bash
 
    csvstack -n NEWCOL -g "" examples/dummy.csv
+
+Stacking large numbers of files
+===============================
+
+When the shell reports "Argument list too long", pass a list of paths instead::
+
+    find reports -type f -name '*.csv' | sort | csvstack --files-from - --filenames > merged.csv
+    csvstack --files-from paths.txt > merged.csv
+
+Use one literal path per line, relative to the working directory or absolute.
+Blank lines are skipped. Order and duplicate paths are preserved, so grouping
+values follow the same order. Do not mix the list with positional files or
+include standard input, the output file or filenames containing line breaks.
