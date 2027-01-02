@@ -1,6 +1,7 @@
 Unreleased
 ----------
 
+-  fix: :doc:`/scripts/csvjson` interprets column indices for :code:`--lat`, :code:`--lon`, :code:`--type`, :code:`--geometry` and :code:`--key` as 1-based by default and as 0-based with :code:`--zero`. Previously, the numbering was inverted: 1-based indices selected the next column (or errored on the last column), and :code:`--zero` indices selected the previous column.
 -  fix: :doc:`/scripts/csvgrep` treats an empty :code:`--regex` or :code:`--match` pattern as matching every value. Previously, with an empty pattern, :code:`--any-match` matched no rows, and :code:`--any-match --invert-match` matched every row. (:pr:`1372`)
 -  feat: :doc:`/scripts/csvcut` adds an :code:`--ignore-unknown-columns` option to skip identifiers in :code:`-c/--columns` that do not match a column in the input. (:pr:`1340`)
 -  feat: :doc:`/scripts/csvclean` adds a :code:`--remove-empty-columns` option to remove empty columns from standard output. (:pr:`1343`)
