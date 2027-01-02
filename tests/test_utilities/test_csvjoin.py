@@ -22,7 +22,9 @@ class TestCSVJoin(CSVKitTestCase, EmptyFileTests):
                 'The number of join column names must match the number of files, '
                 'or be a single column name that exists in all files.',
             ),
-            (['-c', '1', '--left', '--right'], 'It is not valid to specify both a left and a right join.'),
+            (['-c', '1', '--outer', '--left'], 'argument --left: not allowed with argument --outer'),
+            (['-c', '1', '--right', '--outer'], 'argument --outer: not allowed with argument --right'),
+            (['-c', '1', '--left', '--right'], 'argument --right: not allowed with argument --left'),
         ):
             with self.subTest(args=args):
                 self.assertError(launch_new_instance, args, message)

@@ -22,14 +22,15 @@ class CSVJoin(CSVKitUtility):
             help='The column name(s) on which to join. Should be either one name (or index) or a comma-separated list '
                  'with one name (or index) per file, in the same order in which the files were specified. If not '
                  'specified, the two files will be joined sequentially without matching.')
-        self.argparser.add_argument(
+        joins = self.argparser.add_mutually_exclusive_group()
+        joins.add_argument(
             '--outer', dest='outer_join', action='store_true',
             help='Perform a full outer join, rather than the default inner join.')
-        self.argparser.add_argument(
+        joins.add_argument(
             '--left', dest='left_join', action='store_true',
             help='Perform a left outer join, rather than the default inner join. If more than two files are provided '
                  'this will be executed as a sequence of left outer joins, starting at the left.')
-        self.argparser.add_argument(
+        joins.add_argument(
             '--right', dest='right_join', action='store_true',
             help='Perform a right outer join, rather than the default inner join. If more than two files are provided '
                  'this will be executed as a sequence of right outer joins, starting at the right.')
@@ -63,9 +64,6 @@ class CSVJoin(CSVKitUtility):
 
         if (self.args.left_join or self.args.right_join or self.args.outer_join) and not self.args.columns:
             self.argparser.error('You must provide join column names when performing an outer join.')
-
-        if self.args.left_join and self.args.right_join:
-            self.argparser.error('It is not valid to specify both a left and a right join.')
 
         tables = []
         sniff_limit = self.args.sniff_limit if self.args.sniff_limit != -1 else None
