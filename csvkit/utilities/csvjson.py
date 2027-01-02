@@ -6,6 +6,7 @@ from collections import OrderedDict
 
 import agate
 
+from csvkit.convert.geojs import COLLECTION_FIELDS
 from csvkit.cli import CSVKitUtility, default_str_decimal, match_column_identifier
 
 
@@ -13,6 +14,8 @@ class CSVJSON(CSVKitUtility):
     description = 'Convert a CSV file into JSON (or GeoJSON).'
 
     def add_arguments(self):
+        self.argparser.add_argument(
+            '--read-metadata', metavar='FILE', help='Read GeoJSON collection metadata from a JSON file.')
         self.argparser.add_argument(
             '-i', '--indent', dest='indent', type=int,
             help='Indent the output JSON this many spaces. Disabled by default.')
@@ -72,6 +75,9 @@ class CSVJSON(CSVKitUtility):
 
         if self.args.key and self.args.streamOutput and not (self.args.lat and self.args.lon):
             self.argparser.error('--key is only allowed with --stream when --lat and --lon are also specified.')
+
+        if self.args.read_metadata and (not self.is_geo() or self.args.streamOutput):
+            self.argparser.error('--read-metadata requires GeoJSON FeatureCollection output.')
 
         self.json_kwargs = {
             'indent': self.args.indent,
@@ -137,7 +143,14 @@ class CSVJSON(CSVKitUtility):
             for row in table.rows:
                 self.dump_json(geojson_generator.feature_for_row(row), newline=True)
         else:
-            self.dump_json(geojson_generator.generate_feature_collection(table))
+            collection = geojson_generator.generate_feature_collection(table)
+            if self.args.read_metadata:
+                with open(self.args.read_metadata, encoding='utf-8') as f:
+                    metadata = json.load(f)
+                if not isinstance(metadata, dict) or COLLECTION_FIELDS.intersection(metadata):
+                    self.argparser.error('Expected a JSON object without type, features, bbox or crs.')
+                collection.update(metadata)
+            self.dump_json(collection)
 
     def streaming_output_ndjson(self):
         rows = agate.csv.reader(self.input_file, **self.reader_kwargs)

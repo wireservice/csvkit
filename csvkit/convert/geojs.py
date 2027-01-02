@@ -7,7 +7,10 @@ from io import StringIO
 import agate
 
 
-def geojson2csv(f, key=None, **kwargs):
+COLLECTION_FIELDS = {'type', 'features', 'bbox', 'crs'}
+
+
+def geojson2csv(f, key=None, metadata=None, **kwargs):
     """
     Convert a GeoJSON document into CSV format.
     """
@@ -74,5 +77,8 @@ def geojson2csv(f, key=None, **kwargs):
 
     output = o.getvalue()
     o.close()
+
+    if metadata is not None:
+        metadata.update((k, v) for k, v in js.items() if k not in COLLECTION_FIELDS)
 
     return output
