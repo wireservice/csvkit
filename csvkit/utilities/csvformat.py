@@ -74,6 +74,10 @@ class CSVFormat(CSVKitUtility):
 
         writer = agate.csv.writer(self.output_file, **self.writer_kwargs)
 
+        if self.args.skip_header and self.args.line_numbers:
+            # agate reserves row zero for the line_number header.
+            writer.row_count = 1
+
         if self.args.out_quoting == 2:
             table = agate.Table.from_csv(
                 self.input_file,

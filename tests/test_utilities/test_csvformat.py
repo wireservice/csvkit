@@ -48,6 +48,11 @@ class TestCSVFormat(CSVKitTestCase, EmptyFileTests):
             '1,1,2,3',
         ])
 
+    def test_linenumbers_without_header(self):
+        for options, expected in [([], ['1,Alice', '2,Bob']), (['-U', '2'], ['1,"Alice"', '2,"Bob"'])]:
+            with self.subTest(options=options), stdin_as_string(io.BytesIO(b'name\nAlice\nBob\n')):
+                self.assertLines(['--skip-header', '--linenumbers', *options], expected)
+
     def test_delimiter(self):
         self.assertLines(['-D', '|', 'examples/dummy.csv'], [
             'a|b|c',
